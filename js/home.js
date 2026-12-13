@@ -7,7 +7,7 @@
 import { $, showToast, make } from './ui.js';
 import { callApi } from './api.js';
 import { addMonths, dateLabel, daysBetween, monthLabel } from './dates.js';
-import { keepStudents } from './students.js';
+import { keepStudents, studentsVersion } from './students.js';
 import { onAttendanceChange, isSaving, saveRecord } from './attendance-data.js';
 import { countText, describeRecord } from './attendance.js';
 import { onNotesChange } from './notes-data.js';
@@ -25,11 +25,12 @@ export async function showHome() {
   render(); // 전에 받은 자료가 있으면 먼저 보여 준다
   loadCount += 1;
   const mine = loadCount;
+  const version = studentsVersion();
   try {
     const data = await callApi('getDashboard');
     if (mine !== loadCount) return;
     board = data;
-    keepStudents(data.students);
+    keepStudents(data.students, version);
   } catch (err) {
     if (err.needLogin || mine !== loadCount) return;
     if (!err.cancelled) showToast(err.message, 6000);
@@ -46,9 +47,9 @@ $('button-reload-home').addEventListener('click', () => location.reload());
 onNotesChange(() => { if (isOpen()) showHome(); });
 onAttendanceChange(() => { if (isOpen() && ownSaves === 0 && !isSaving()) showHome(); });
 
-// 다른 앱을 쓰다 돌아오면 새로 받는다. '제출함'을 저장하는 중이면 건드리지 않는다.
+// 다른 앱을 쓰다 돌아오면 새로 받는다. '제출함'을 저장하거나 기록을 쓰는 중이면 건드리지 않는다.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && isOpen() && ownSaves === 0) showHome();
+  if (!document.hidden && isOpen() && ownSaves === 0 && !document.querySelector('dialog[open]')) showHome();
 });
 
 // ───────────── 카드 그리기 ─────────────
@@ -119,8 +120,11 @@ function makeProofRow(record) {
     ...describeRecord({ ...record, '증빙필요': 'N', '나이스입력': 'N' })); // 종류와 사유만 보여 준다
   row.append(text);
 
-  // 명렬표에서 지운 학생의 기록은 서버가 고쳐 주지 않는다
-  if (!board.students.some((s) => s['학번'] === record['학번'])) return row;
+  // 명렬표에서 지운 학생의 기록은 고칠 수 없으므로, 지울 수 있는 목록으로 보낸다
+  if (!board.students.some((s) => s['학번'] === record['학번'])) {
+    row.append(makeLink('#attendance/month/proof/' + record['날짜'].slice(0, 7), '목록에서 정리'));
+    return row;
+  }
   const label = make('label', 'check');
   const box = make('input');
   box.type = 'checkbox';

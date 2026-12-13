@@ -3,7 +3,7 @@
  */
 
 import { $, showToast, onSubmit, make, makeChoices, markPicked } from './ui.js';
-import { today, dateLabel } from './dates.js';
+import { today, dateLabel, isUsableDate } from './dates.js';
 import { getStudents, getActiveStudents } from './students.js';
 import {
   onNotesChange, getNotes, loadNotes, createNotes, updateNote, removeNote, clearNotesData,
@@ -195,7 +195,7 @@ onSubmit('form-note', async () => {
   if (draft.students.length === 0) throw new Error('학생을 골라 주세요.');
   if (!draft.tag) throw new Error('태그를 골라 주세요.');
   if (!text) throw new Error('내용을 적어 주세요.');
-  if (!date) throw new Error('날짜를 골라 주세요.');
+  if (!isUsableDate(date)) throw new Error('날짜를 확인해 주세요.');
 
   const sending = { ...draft, date, text };
   const fields = { '날짜': date, '태그': sending.tag, '내용': text, '행특후보': sending.star ? 'Y' : 'N' };

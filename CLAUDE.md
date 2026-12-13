@@ -32,6 +32,8 @@ gas/server.js          실제 서버 코드
 gas/loader/            Apps Script에 붙여넣을 Loader (저장소에는 보관용)
 manifest.webmanifest   앱 설치 정보
 sw.js                  서비스 워커
+docs/                  점검표 등 사용자용 문서
+.nojekyll              GitHub Pages가 파일을 바꾸지 않고 그대로 올리게 하는 빈 파일
 tools/, preview.bat    내 컴퓨터에서 미리 보는 도구 (앱에는 쓰이지 않음)
 ```
 

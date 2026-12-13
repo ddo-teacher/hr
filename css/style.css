@@ -133,7 +133,10 @@ a.button {
 
 input,
 select,
-textarea { width: 100%; }
+textarea {
+  width: 100%;
+  min-width: 0; /* 아이폰에서 날짜 칸이 화면 밖으로 나가지 않게 한다 */
+}
 
 textarea { resize: vertical; }
 
@@ -287,9 +290,9 @@ input:read-only {
   color: var(--color-text-sub);
 }
 
-/* 이름은 넓게 눌리도록 남는 자리를 모두 쓴다 */
+/* 이름은 넓게 눌리도록 남는 자리를 모두 쓰고, 적어도 다섯 글자 너비는 지킨다 */
 .student-name {
-  flex: 1;
+  flex: 1 0 5em;
   display: flex;
   align-items: center;
   min-height: var(--touch-size);

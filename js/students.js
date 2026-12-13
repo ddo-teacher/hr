@@ -24,7 +24,7 @@ let students = null; // 아직 받지 않았으면 null
 let changeCount = 0; // 늦게 도착한 옛 답이 새 자료를 덮어쓰지 않게 하는 번호
 
 /** 서버에서 명렬표를 새로 받는다 */
-export async function loadStudents() {
+async function loadStudents() {
   changeCount += 1;
   const mine = changeCount;
   const list = await callApi('listStudents');
@@ -42,9 +42,15 @@ export async function getActiveStudents() {
   return (await getStudents()).filter((student) => student['상태'] !== '전출');
 }
 
-/** 홈 화면이 함께 받은 명렬표를 보관해, 다른 탭에서 또 받지 않게 한다 */
-export function keepStudents(list) {
-  if (!students) students = list;
+/** 명렬표가 바뀐 횟수. 홈 화면이 자료를 받기 전에 적어 두었다가 keepStudents에 돌려준다. */
+export const studentsVersion = () => changeCount;
+
+/**
+ * 홈 화면이 함께 받은 최신 명렬표를 보관해, 다른 탭도 그것을 쓰게 한다.
+ * 받는 사이에 이 기기에서 명렬표를 고쳤으면 받은 것이 옛것이므로 버린다.
+ */
+export function keepStudents(list, version) {
+  if (version === changeCount) students = list;
 }
 
 export function clearStudents() {

@@ -677,9 +677,9 @@ function yesNo(value) {
   return value === 'Y' || value === true ? 'Y' : 'N';
 }
 
-/** YYYY-MM-DD 모양이고 실제로 있는 날짜인지 확인한다 (2027-02-30 같은 날짜는 거절) */
+/** 20YY-MM-DD 모양이고 실제로 있는 날짜인지 확인한다 (2027-02-30이나 0027-03-02는 거절) */
 function checkDate(value) {
-  const m = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  const m = typeof value === 'string' ? value.match(/^(20\d{2})-(\d{2})-(\d{2})$/) : null;
   const date = m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : null;
   if (!date || date.getUTCMonth() !== Number(m[2]) - 1 || date.getUTCDate() !== Number(m[3])) {
     throw new UserError('날짜를 확인해 주세요. (예: 2027-03-02)');

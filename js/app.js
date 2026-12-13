@@ -173,20 +173,27 @@ function startApp(settings) {
   reopenFailedNote(); // 로그인이 만료되어 저장하지 못한 기록이 있으면 다시 연다
 }
 
-$('button-logout').addEventListener('click', () => {
-  clearLogin();
-  // 화면을 새로 열어, 보고 있던 내용이 공용 PC에 남지 않게 한다
-  location.replace(location.pathname);
-});
-
-// 서버가 '로그인이 필요해요'라고 답하면 api.js가 이 신호를 보낸다
-window.addEventListener('login-required', () => {
+/** 받아 둔 학생 자료를 화면과 기억에서 모두 지운다 */
+function clearAll() {
   clearStudents();
   clearAttendance();
   clearMonth();
   clearNotes();
   clearTimeline();
   clearHome();
+}
+
+$('button-logout').addEventListener('click', () => {
+  clearLogin();
+  // 먼저 내용을 지우고 새로 연다. 지우지 않으면 브라우저의 '뒤로 가기'가 이전 화면을 되살릴 수 있다.
+  clearAll();
+  showScreen('login');
+  location.replace(location.pathname);
+});
+
+// 서버가 '로그인이 필요해요'라고 답하면 api.js가 이 신호를 보낸다
+window.addEventListener('login-required', () => {
+  clearAll();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });

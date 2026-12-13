@@ -18,6 +18,12 @@ function toUtc(date) {
   return new Date(Date.UTC(year, month - 1, day));
 }
 
+/**
+ * 기록에 쓸 수 있는 날짜인지 확인한다.
+ * PC에서 날짜 칸에 연도를 직접 치면 '0002-12-13'처럼 덜 쓴 날짜가 잠깐씩 들어온다.
+ */
+export const isUsableDate = (date) => /^20\d{2}-\d{2}-\d{2}$/.test(date);
+
 /** 며칠 뒤(음수면 며칠 전)의 날짜. 예: addDays('2027-03-01', -1) → '2027-02-28' */
 export function addDays(date, count) {
   const d = toUtc(date);

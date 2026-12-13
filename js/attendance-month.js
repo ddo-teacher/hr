@@ -15,7 +15,7 @@ import { attendanceSettings, onSettingsChange } from './settings.js';
 import {
   onAttendanceChange, loadYear, hasYear, recordsInMonth, recordsInYear, markDone,
 } from './attendance-data.js';
-import { KINDS, REASONS, stateClass, describeRecord, openSheet } from './attendance.js';
+import { KINDS, REASONS, stateClass, describeRecord, openSheet, confirmRemove } from './attendance.js';
 
 // 표에 적는 사유의 첫 글자. 예: 질병 결석 → '질결'
 const REASON_LETTER = { '질병': '질', '미인정': '미', '기타': '기', '출석인정': '인' };
@@ -133,12 +133,15 @@ function renderList(records, rows) {
     const text = make('div', 'record-text');
     text.append(make('div', '', dateLabel(record['날짜']) + ' · ' + row.name), ...describeRecord(record));
     item.append(text);
-    if (row.student) {
-      const open = make('button', 'button', '열기');
-      open.type = 'button';
-      open.addEventListener('click', () => openSheet(row.student, record['날짜']));
-      item.append(open);
-    }
+    // 명렬표에서 지운 학생의 기록은 고칠 수 없으므로 삭제만 할 수 있다
+    const button = make('button', row.student ? 'button' : 'button button-danger', row.student ? '열기' : '삭제');
+    button.type = 'button';
+    button.disabled = Boolean(record.saving);
+    button.addEventListener('click', () => {
+      if (row.student) openSheet(row.student, record['날짜']);
+      else confirmRemove(record, row.name);
+    });
+    item.append(button);
     return item;
   }));
 }

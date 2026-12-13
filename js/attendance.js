@@ -4,7 +4,7 @@
  */
 
 import { $, showToast, onSubmit, make, makeChoices, markPicked } from './ui.js';
-import { today, addDays, dateLabel } from './dates.js';
+import { today, addDays, dateLabel, isUsableDate } from './dates.js';
 import { getStudents, getActiveStudents } from './students.js';
 import {
   onAttendanceChange, loadMonth, hasMonth, recordsOn, saveRecord, removeRecord, clearAttendanceData,
@@ -50,7 +50,8 @@ function render() {
   if (!isOpen()) return;
   const date = currentDate();
   const ready = students !== null && hasMonth(date.slice(0, 7));
-  $('input-date').value = date;
+  // 날짜를 직접 치는 중일 때 같은 값을 다시 넣으면 입력이 끊기므로, 다를 때만 바꾼다
+  if ($('input-date').value !== date) $('input-date').value = date;
   $('button-today').hidden = date === today();
   $('attendance-empty').hidden = !(students && students.length === 0);
 
@@ -125,11 +126,11 @@ $('button-prev-day').addEventListener('click', () => changeDate(addDays(currentD
 $('button-next-day').addEventListener('click', () => changeDate(addDays(currentDate(), 1)));
 $('button-today').addEventListener('click', () => changeDate(today()));
 $('input-date').addEventListener('change', () => {
-  // 달력에서 '지우기'를 누르면 빈 값이 오므로 원래 날짜로 되돌린다
   const date = $('input-date').value;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) changeDate(date);
-  else render();
+  if (isUsableDate(date)) changeDate(date);
 });
+// 칸을 비우거나 덜 쓴 채로 벗어나면 보고 있던 날짜로 되돌린다
+$('input-date').addEventListener('blur', render);
 
 // 다른 앱을 쓰다 돌아오면 새로 받는다. 입력 중일 때는 건드리지 않는다.
 document.addEventListener('visibilitychange', () => {
@@ -258,10 +259,15 @@ onSubmit('form-attendance', async () => {
 });
 
 function deleteRecord(record) {
-  const what = target['이름'] + ' ' + record['종류'];
-  if (!window.confirm(what + ' 기록을 지울까요?')) return;
-  closeSheet();
+  if (confirmRemove(record, target['이름'])) closeSheet();
+}
+
+/** 한 번 더 물어본 뒤 지운다. 지우기로 했으면 true */
+export function confirmRemove(record, name) {
+  const what = name + ' ' + record['종류'];
+  if (!window.confirm(what + ' 기록을 지울까요?')) return false;
   report(removeRecord(record), what, '삭제');
+  return true;
 }
 
 /** 저장이나 삭제가 끝나면 결과를 알린다 */
