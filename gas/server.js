@@ -76,6 +76,7 @@ const ACTIONS = {
   saveNotes: { run: saveNotes, write: true },
   deleteNote: { run: deleteNote, write: true },
   markNeis: { run: markNeis, write: true },
+  getDashboard: { run: getDashboard },
 };
 
 // ───────────── 2. 요청 받기 ─────────────
@@ -483,6 +484,41 @@ function markNeis(data) {
   return { count: count };
 }
 
+// ───────────── 홈 화면 ─────────────
+
+/**
+ * 홈 화면에 필요한 자료를 한 번에 돌려준다.
+ * - today: 오늘, deadlineDay: 출결 마감일 설정(비어 있을 수 있음), students: 명렬표
+ * - proof: 증빙을 내지 않은 출결(오래된 것 먼저), todayRecords: 오늘 출결
+ * - neisCounts: 달마다 나이스에 옮기지 않은 출결 건수. 예: {'2027-03': 2}
+ * - noNote: 이번 달 누가기록이 하나도 없는 재학생의 학번
+ */
+function getDashboard() {
+  const today = nowText().slice(0, 10);
+  const month = today.slice(0, 7);
+  const students = listStudents();
+  const attendance = readTable('출결').rows.filter((row) => row.id).map(toRecord);
+
+  const neisCounts = {};
+  attendance.filter((r) => r['나이스입력'] !== 'Y').forEach((r) => {
+    const key = r['날짜'].slice(0, 7);
+    neisCounts[key] = (neisCounts[key] || 0) + 1;
+  });
+  const noted = new Set(readTable('누가기록').rows
+    .filter((row) => row.id && row['날짜'].slice(0, 7) === month).map((row) => row['학번']));
+
+  return {
+    today: today,
+    deadlineDay: getSettings()['출결마감일'],
+    students: students,
+    proof: attendance.filter((r) => r['증빙필요'] === 'Y' && r['증빙제출'] !== 'Y')
+      .sort((a, b) => compareText(a['날짜'], b['날짜'])),
+    neisCounts: neisCounts,
+    todayRecords: attendance.filter((r) => r['날짜'] === today),
+    noNote: students.filter((s) => s['상태'] !== '전출' && !noted.has(s['학번'])).map((s) => s['학번']),
+  };
+}
+
 // ───────────── 10. 기록 저장·삭제 공통 ─────────────
 
 /**
@@ -545,10 +581,20 @@ function completeRecord(table, record) {
 
 // ───────────── 11. 시트 읽기·쓰기 공통 ─────────────
 
+let openedBook = null; // 요청 하나를 처리하는 동안 시트 파일을 한 번만 열기 위해 기억한다
+
+function openBook() {
+  if (!openedBook) {
+    const id = PropertiesService.getScriptProperties().getProperty(PROP_SHEET_ID);
+    openedBook = id ? SpreadsheetApp.openById(id) : null;
+  }
+  return openedBook;
+}
+
 /** 탭 하나를 읽는다. 첫 줄의 칸 제목으로 찾으므로 칸 순서가 바뀌어도 된다. */
 function readTable(name) {
-  const bookId = PropertiesService.getScriptProperties().getProperty(PROP_SHEET_ID);
-  const sheet = bookId ? SpreadsheetApp.openById(bookId).getSheetByName(name) : null;
+  const book = openBook();
+  const sheet = book ? book.getSheetByName(name) : null;
   if (!sheet) throw new UserError("'" + name + "' 탭이 없어요. Apps Script에서 setup을 실행해 주세요.");
 
   const lastRow = sheet.getLastRow();

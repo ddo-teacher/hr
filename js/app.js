@@ -11,6 +11,7 @@ import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
 import { today, schoolYearOf } from './dates.js';
 import { showStudents, clearStudents, onStudentDetail } from './students.js';
+import { showHome, clearHome } from './home.js';
 import { showDay, clearAttendance } from './attendance.js';
 import { showMonth, clearMonth } from './attendance-month.js';
 import { showNotes, clearNotes, reopenFailedNote } from './notes.js';
@@ -48,6 +49,7 @@ function showTab() {
   });
   $('tab-title').textContent = TABS[current];
   window.scrollTo(0, 0);
+  if (current === 'home') showHome();
   if (current === 'attendance') showAttendance(path);
   if (current === 'notes') showNotes();
   if (current === 'students') showStudents(path);
@@ -55,14 +57,14 @@ function showTab() {
 }
 
 /** 출결 탭의 '오늘'과 '월별' 중 하나를 보여 준다 */
-function showAttendance([view, list]) {
+function showAttendance([view, list, month]) {
   const isMonth = view === 'month';
   $('attendance-day').hidden = isMonth;
   $('attendance-month').hidden = !isMonth;
   $('link-day').setAttribute('aria-current', String(!isMonth));
   $('link-month').setAttribute('aria-current', String(isMonth));
-  if (isMonth) showMonth(list);
-  else showDay();
+  if (isMonth) showMonth(list, month);
+  else showDay(view === 'today');
 }
 
 // ───────────── 첫 실행과 로그인 ─────────────
@@ -184,6 +186,7 @@ window.addEventListener('login-required', () => {
   clearMonth();
   clearNotes();
   clearTimeline();
+  clearHome();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });

@@ -5,6 +5,7 @@
  *   #attendance/month        표
  *   #attendance/month/proof  증빙 미제출 목록
  *   #attendance/month/neis   나이스 미입력 목록
+ *   목록 뒤에 /2027-03처럼 달을 붙이면 그 달을 연다 (홈 화면에서 쓴다)
  */
 
 import { $, showToast, make } from './ui.js';
@@ -32,7 +33,8 @@ const currentMonth = () => pickedMonth || today().slice(0, 7);
 
 // ───────────── 화면 보여 주기 ─────────────
 
-export async function showMonth(listName = '') {
+export async function showMonth(listName = '', month = '') {
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) pickedMonth = month === today().slice(0, 7) ? '' : month;
   shownList = Object.keys(LISTS).includes(listName) ? listName : '';
   render();
   try {

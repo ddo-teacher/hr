@@ -51,10 +51,9 @@ async function save(action, data, toRecords, removedIds = []) {
   try {
     const records = toRecords(await callApi(action, data));
     saveCount += 1;
-    if (notes) {
-      const changed = new Set([...removedIds, ...records.map((record) => record.id)]);
-      setNotes([...notes.filter((note) => !changed.has(note.id)), ...records]);
-    }
+    const changed = new Set([...removedIds, ...records.map((record) => record.id)]);
+    if (notes) setNotes([...notes.filter((note) => !changed.has(note.id)), ...records]);
+    else notify(); // 목록을 받은 적이 없어도 홈 화면은 저장된 것을 알아야 한다
   } finally {
     savingCount -= 1;
   }
@@ -63,6 +62,10 @@ async function save(action, data, toRecords, removedIds = []) {
 function setNotes(list) {
   const key = (note) => note['날짜'] + ' ' + note['기록일시'];
   notes = [...list].sort((a, b) => (key(a) < key(b) ? 1 : key(a) > key(b) ? -1 : 0));
+  notify();
+}
+
+function notify() {
   listeners.forEach((callback) => callback());
 }
 

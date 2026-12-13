@@ -26,7 +26,9 @@ const isOpen = () => !$('screen-app').hidden && !$('tab-attendance').hidden && !
 
 // ───────────── 화면 보여 주기 ─────────────
 
-export async function showDay() {
+/** resetDate가 참이면 전에 보던 날짜 대신 오늘을 보여 준다 */
+export async function showDay(resetDate = false) {
+  if (resetDate) pickedDate = '';
   render();
   const month = currentDate().slice(0, 7);
   try {
@@ -98,13 +100,17 @@ function mostSerious(records) {
 /** 예: '오늘 결석 1 · 지각 2'. 화면에 보이는 학생(재학생)의 기록만 센다. */
 function summarize(date, records) {
   const ids = new Set(students.map((student) => student['학번']));
-  const shown = records.filter((record) => ids.has(record['학번']));
-  const approved = shown.filter((record) => record['사유'] === '출석인정').length;
-  const parts = KINDS.map((kind) => [kind,
-    shown.filter((record) => record['종류'] === kind && record['사유'] !== '출석인정').length]);
-  parts.push(['출석인정', approved]);
-  const text = parts.filter(([, count]) => count > 0).map(([name, count]) => name + ' ' + count).join(' · ');
+  const text = countText(records.filter((record) => ids.has(record['학번'])));
   return (date === today() ? '오늘' : dateLabel(date)) + ' ' + (text || '기록 없음 (전원 출석)');
+}
+
+/** 종류별 건수. 예: '결석 1 · 지각 2'. 출석인정은 따로 세고, 기록이 없으면 빈 글자다. */
+export function countText(records) {
+  const approved = records.filter((record) => record['사유'] === '출석인정').length;
+  const parts = KINDS.map((kind) => [kind,
+    records.filter((record) => record['종류'] === kind && record['사유'] !== '출석인정').length]);
+  parts.push(['출석인정', approved]);
+  return parts.filter(([, count]) => count > 0).map(([name, count]) => name + ' ' + count).join(' · ');
 }
 
 // ───────────── 날짜 바꾸기 ─────────────

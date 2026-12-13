@@ -199,6 +199,47 @@ input:read-only {
   margin-bottom: var(--space-m);
 }
 
+/* ───── 홈: 처리할 일 카드 ───── */
+
+.cards {
+  display: grid;
+  gap: var(--space-m);
+  align-items: start;
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-m);
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.card p { margin: var(--space-s) 0; }
+
+.card .toolbar { margin: var(--space-s) 0 0; }
+
+.card .record-row:last-child { border-bottom: 0; }
+
+.card .record-row .check { flex: none; }
+
+.card-number {
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+/* 처리할 것이 없는 카드는 작게 */
+.card.is-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-s);
+  padding: var(--space-s) var(--space-m);
+  color: var(--color-text-sub);
+}
+
+.card.is-done h2 { font-size: var(--font-size); }
+
 /* ───── 표 ───── */
 
 .table {
@@ -604,6 +645,8 @@ input:read-only {
   .app-main { padding-bottom: var(--floating-space); }
 
   .floating { bottom: var(--space-l); }
+
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .menu {
     top: 0;

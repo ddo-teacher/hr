@@ -26,6 +26,11 @@ export function addDays(date, count) {
     .map((n) => String(n).padStart(2, '0')).join('-');
 }
 
+/** from에서 to까지 남은 날수. 지났으면 음수다. */
+export function daysBetween(from, to) {
+  return Math.round((toUtc(to) - toUtc(from)) / (24 * 60 * 60 * 1000));
+}
+
 /** 몇 달 뒤(음수면 몇 달 전). 예: addMonths('2027-01', -1) → '2026-12' */
 export function addMonths(month, count) {
   const [year, number] = month.split('-').map(Number);

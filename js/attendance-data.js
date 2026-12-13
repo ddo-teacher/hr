@@ -49,6 +49,9 @@ async function load(range, targets) {
   }
 }
 
+/** 저장 중인 출결이 있는지 */
+export const isSaving = () => pending.length > 0;
+
 export const hasMonth = (month) => months.has(month);
 export const hasYear = (year) => monthsOfYear(year).every(hasMonth);
 

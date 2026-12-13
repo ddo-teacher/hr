@@ -42,6 +42,11 @@ export async function getActiveStudents() {
   return (await getStudents()).filter((student) => student['상태'] !== '전출');
 }
 
+/** 홈 화면이 함께 받은 명렬표를 보관해, 다른 탭에서 또 받지 않게 한다 */
+export function keepStudents(list) {
+  if (!students) students = list;
+}
+
 export function clearStudents() {
   changeCount += 1;
   students = null;

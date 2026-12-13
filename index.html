@@ -93,7 +93,14 @@
     </nav>
 
     <main class="app-main">
-      <section id="tab-home" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-home" hidden>
+        <div id="home-failed" hidden>
+          <p>자료를 불러오지 못했어요.</p>
+          <button type="button" id="button-reload-home" class="button">다시 불러오기</button>
+        </div>
+        <!-- 카드는 js/home.js가 만든다 -->
+        <div id="home-cards" class="cards"></div>
+      </section>
       <section id="tab-attendance" hidden>
         <div class="toolbar">
           <a id="link-day" href="#attendance" class="button choice is-plain">오늘</a>

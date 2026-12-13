@@ -105,8 +105,8 @@ let failedDrafts = []; // 저장에 실패해 다시 열기를 기다리는 것�
 
 const isDirty = () => $('input-note').value.trim() !== (draft.note ? draft.note['내용'] : '');
 
-/** '+ 기록' 버튼. 학생 상세 화면에서 누르면 그 학생을 미리 골라 둔다. */
-async function newNote() {
+/** 새 기록 입력창을 연다. studentId를 주면 그 학생을 미리 골라 둔다. */
+export async function newNote(studentId) {
   let active;
   try {
     active = await getActiveStudents();
@@ -118,10 +118,9 @@ async function newNote() {
     showToast('재학생이 없어요. 학생 탭에서 명렬표를 먼저 등록해 주세요.');
     return;
   }
-  const [, shownId] = location.hash.match(/^#students\/(\d+)$/) || [];
   openDraft({
     note: null, title: '누가기록', newIds: {}, date: today(), tag: '', text: '', star: false, starTouched: false,
-    students: active.filter((s) => s['학번'] === shownId).map((s) => s['학번']),
+    students: active.filter((s) => s['학번'] === studentId).map((s) => s['학번']),
   });
 }
 
@@ -265,7 +264,11 @@ $('note-sheet').addEventListener('close', () => {
   }
 });
 
-$('button-new-note').addEventListener('click', newNote);
+$('button-new-note').addEventListener('click', () => {
+  // 학생 상세 화면에서 누르면 그 학생을 미리 골라 둔다
+  const [, shownId] = location.hash.match(/^#students\/(\d+)$/) || [];
+  newNote(shownId);
+});
 $('button-close-note').addEventListener('click', () => $('note-sheet').close());
 // 어느 입력창이든 닫히면, 기다리던 실패한 기록을 연다
 document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('close', reopenFailedNote));

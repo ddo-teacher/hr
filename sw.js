@@ -20,6 +20,7 @@ const FILES = [
   'js/attendance-month.js',
   'js/attendance.js',
   'js/dates.js',
+  'js/home.js',
   'js/notes-data.js',
   'js/notes.js',
   'js/settings.js',
