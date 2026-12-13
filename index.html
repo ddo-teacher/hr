@@ -18,7 +18,7 @@
 </head>
 <body>
   <!-- 서버와 주고받는 동안 맨 위에 나타나는 표시 -->
-  <div id="loading" class="loading" role="status" hidden>불러오는 중…</div>
+  <div id="loading" class="loading" role="status" hidden>잠시만요…</div>
 
   <!-- 첫 실행 1단계: Apps Script 주소 -->
   <main id="screen-address" class="screen" hidden>
@@ -94,7 +94,17 @@
 
     <main class="app-main">
       <section id="tab-home" hidden><p class="empty">준비 중이에요.</p></section>
-      <section id="tab-attendance" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-attendance" hidden>
+        <div class="date-bar">
+          <button type="button" id="button-prev-day" class="button" aria-label="이전 날">◀</button>
+          <input id="input-date" type="date" aria-label="날짜" required>
+          <button type="button" id="button-next-day" class="button" aria-label="다음 날">▶</button>
+          <button type="button" id="button-today" class="button" hidden>오늘</button>
+        </div>
+        <p id="attendance-summary" class="attendance-summary" role="status"></p>
+        <p id="attendance-empty" hidden>재학생이 없어요. <a href="#students/paste">명렬표를 먼저 등록해 주세요.</a></p>
+        <div id="attendance-students" class="student-buttons"></div>
+      </section>
       <section id="tab-notes" hidden><p class="empty">준비 중이에요.</p></section>
       <section id="tab-students" hidden>
 
@@ -172,6 +182,32 @@
       </section>
     </main>
   </div>
+
+  <!-- 출결 입력창: 학생 이름을 누르면 아래에서 올라온다 -->
+  <dialog id="attendance-sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-body">
+      <div class="sheet-header">
+        <h2 id="sheet-title"></h2>
+        <button type="button" id="button-close-sheet" class="button">닫기</button>
+      </div>
+      <ul id="sheet-records" class="record-rows"></ul>
+      <form id="form-attendance" class="form" novalidate>
+        <h3 id="sheet-form-title"></h3>
+        <div id="pick-kind" class="choices" role="group" aria-label="종류"></div>
+        <div id="pick-reason" class="choices" role="group" aria-label="사유"></div>
+        <div id="field-period">
+          <p id="label-period" class="help"></p>
+          <div id="pick-period" class="choices" role="group" aria-labelledby="label-period"></div>
+        </div>
+        <label id="field-proof" class="check"><input id="input-proof" type="checkbox"> 증빙 제출</label>
+        <label for="input-memo">메모 (선택)</label>
+        <input id="input-memo" type="text" maxlength="500" autocomplete="off">
+        <p class="form-error" role="alert" hidden></p>
+        <button type="submit" class="button button-primary">저장</button>
+        <button type="button" id="button-cancel-edit" class="button" hidden>수정 취소</button>
+      </form>
+    </div>
+  </dialog>
 
   <!-- 연결에 실패했을 때 나타나는 '다시 시도' 안내 -->
   <div id="retry-box" class="retry-box" role="alert" hidden>

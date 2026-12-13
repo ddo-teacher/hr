@@ -17,13 +17,13 @@ export function make(tag, className = '', text = '') {
 
 let toastTimer;
 
-/** 화면 아래에 잠깐 나타나는 알림. 예: showToast('저장됨') */
-export function showToast(message) {
+/** 화면 아래에 잠깐 나타나는 알림. 예: showToast('저장됨'). 긴 글은 time(1000 = 1초)을 늘린다. */
+export function showToast(message, time = 2000) {
   const toast = $('toast');
   toast.textContent = message;
   toast.classList.add('is-visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2000);
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), time);
 }
 
 // ───── 로딩 표시 ─────

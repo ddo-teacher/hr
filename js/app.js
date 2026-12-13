@@ -9,7 +9,9 @@
 import { $, showToast, onSubmit } from './ui.js';
 import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
+import { today } from './dates.js';
 import { showStudents, clearStudents } from './students.js';
+import { showAttendance, clearAttendance } from './attendance.js';
 
 // 웹 앱 주소 모양 (학교·회사 계정은 가운데에 a/macros/도메인/이 들어간다)
 const ADDRESS_PATTERN = /^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/;
@@ -42,6 +44,7 @@ function showTab() {
   });
   $('tab-title').textContent = TABS[current];
   window.scrollTo(0, 0);
+  if (current === 'attendance') showAttendance();
   if (current === 'students') showStudents(path);
 }
 
@@ -110,9 +113,7 @@ $('button-change-address').addEventListener('click', () => {
 
 /** 오늘이 속한 학년도. 1~2월은 지난해 학년도다. */
 function currentSchoolYear() {
-  // 'YYYY-MM-DD' 모양의 한국 날짜
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-  const [year, month] = today.split('-').map(Number);
+  const [year, month] = today().split('-').map(Number);
   return month >= 3 ? year : year - 1;
 }
 
@@ -166,6 +167,7 @@ $('button-logout').addEventListener('click', () => {
 // 서버가 '로그인이 필요해요'라고 답하면 api.js가 이 신호를 보낸다
 window.addEventListener('login-required', () => {
   clearStudents();
+  clearAttendance();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });

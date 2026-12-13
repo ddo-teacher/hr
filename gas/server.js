@@ -362,7 +362,7 @@ function saveAttendance(data) {
   const reason = pick(input['사유'], ATTENDANCE_REASONS, '사유');
   // 미인정만 증빙서류가 필요 없다.
   const needsProof = reason !== '미인정';
-  return saveRecord('출결', input.id, {
+  return saveRecord('출결', input, {
     '날짜': checkDate(input['날짜']),
     '학번': checkStudent(input['학번']),
     '종류': kind,
@@ -408,7 +408,7 @@ function saveNote(data) {
   const input = recordInput(data);
   const text = cleanText(input['내용'], 2000, '내용');
   if (!text) throw new UserError('내용을 적어 주세요.');
-  return saveRecord('누가기록', input.id, {
+  return saveRecord('누가기록', input, {
     '날짜': checkDate(input['날짜']),
     '학번': checkStudent(input['학번']),
     '태그': pick(input['태그'], NOTE_TAGS, '태그'),
@@ -444,17 +444,24 @@ function markNeis(data) {
 
 // ───────────── 10. 기록 저장·삭제 공통 ─────────────
 
-/** id가 없으면 새 기록을 만들고, 있으면 그 기록을 고친다. 저장된 기록을 돌려준다. */
-function saveRecord(tabName, id, fields) {
+/**
+ * input.id가 없으면 새 기록을 만들고, 있으면 그 기록을 고친다. 저장된 기록을 돌려준다.
+ * 새 기록은 화면이 정한 번호(input.newId)를 쓴다. 저장은 됐는데 답이 늦어 화면이 같은 요청을
+ * 다시 보내도, 같은 번호가 이미 있으면 또 만들지 않는다.
+ */
+function saveRecord(tabName, input, fields) {
   const table = readTable(tabName);
-  if (!id) {
-    const record = { id: Utilities.getUuid(), '기록일시': nowText(), '나이스입력': 'N' };
+  if (!input.id) {
+    const newId = /^[0-9a-f-]{36}$/.test(input.newId) ? input.newId : Utilities.getUuid();
+    const saved = table.rows.find((row) => row.id === newId);
+    if (saved) return completeRecord(table, saved);
+    const record = { id: newId, '기록일시': nowText(), '나이스입력': 'N' };
     Object.assign(record, fields);
     appendRows(table, [record]);
     return completeRecord(table, record);
   }
 
-  const row = findRecord(table, id);
+  const row = findRecord(table, input.id);
   const changes = Object.assign({}, fields);
   // 나이스에 옮긴 내용이 바뀌었으면 다시 옮겨야 하므로 '미입력'으로 되돌린다.
   if (NEIS_FIELDS[tabName].some((key) => fields[key] !== row[key])) changes['나이스입력'] = 'N';

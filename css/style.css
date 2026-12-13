@@ -27,6 +27,10 @@
   --color-approved: #1976d2;    /* 출석인정: 파랑 */
   --color-neis-done: #9e9e9e;   /* 나이스 입력 완료: 회색 */
 
+  --color-on-state: #ffffff;        /* 빨강·보라·파랑 위의 글자 */
+  --color-on-state-light: #1f2328;  /* 주황·노랑·회색 위의 글자 */
+  --color-backdrop: rgba(0, 0, 0, 0.4); /* 입력창 뒤의 어두운 배경 */
+
   /* 글꼴 (기기에 있는 글꼴만 쓴다) */
   --font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-size: 16px;
@@ -50,6 +54,9 @@
   --menu-height: 56px;          /* 폰 아래쪽 메뉴 높이 */
   --menu-width: 180px;          /* PC 왼쪽 메뉴 너비 */
   --form-width: 420px;
+  --student-button-height: 64px; /* 출결 화면의 이름 버튼 */
+  --student-button-width: 140px; /* PC에서 이름 버튼의 최소 너비 */
+  --check-size: 24px;
   --list-width: 640px;
   --number-width: 28px;         /* 학생 번호 칸 너비 */
   --content-width: 1100px;
@@ -74,7 +81,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-size: var(--font-size-title);
 }
@@ -279,6 +287,150 @@ input:read-only {
   font-weight: var(--font-weight-bold);
 }
 
+/* ───── 출결 상태 색 ───── */
+
+/* 이름 버튼, 종류 버튼, 작은 표시가 모두 이 색을 함께 쓴다 */
+.is-absent { --state: var(--color-absent); --on-state: var(--color-on-state); }
+.is-late { --state: var(--color-late); --on-state: var(--color-on-state-light); }
+.is-early { --state: var(--color-early); --on-state: var(--color-on-state-light); }
+.is-skip { --state: var(--color-skip); --on-state: var(--color-on-state); }
+.is-approved { --state: var(--color-approved); --on-state: var(--color-on-state); }
+.is-neis-done { --state: var(--color-neis-done); --on-state: var(--color-on-state-light); }
+.is-plain { --state: var(--color-primary); --on-state: var(--color-on-primary); }
+
+/* ───── 출결: 오늘 기록 ───── */
+
+.date-bar {
+  display: flex;
+  gap: var(--space-s);
+  max-width: var(--form-width);
+}
+
+.date-bar .button { flex: none; }
+
+.date-bar input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-s);
+}
+
+.attendance-summary {
+  min-height: calc(var(--font-size) * var(--line-height));
+  margin: var(--space-s) 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.student-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+}
+
+.student-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--student-button-height);
+  padding: 0;
+  border: var(--border-width) solid var(--state, var(--color-border));
+  border-radius: var(--radius);
+  background: var(--state, var(--color-surface));
+  color: var(--on-state, var(--color-text));
+  font: inherit;
+  cursor: pointer;
+}
+
+.student-button:disabled { opacity: var(--opacity-dim); cursor: default; }
+
+.student-state { font-weight: var(--font-weight-bold); }
+
+/* ───── 아래에서 올라오는 입력창 ───── */
+
+.sheet {
+  width: 100%;
+  max-width: var(--list-width);
+  max-height: 90vh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop { background: var(--color-backdrop); }
+
+.sheet-body { padding: var(--space-m) var(--space-m) calc(var(--space-m) + env(safe-area-inset-bottom)); }
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.sheet .form { margin-bottom: 0; }
+
+.record-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) 0;
+  border-bottom: var(--border-width) solid var(--color-line);
+}
+
+.record-text { flex: 1; min-width: 0; }
+
+.record-row .button { flex: none; }
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-s);
+  border-radius: var(--radius);
+  background: var(--state);
+  color: var(--on-state);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-s);
+}
+
+.form .choice {
+  margin: 0;
+  padding: 0;
+}
+
+/* 고른 버튼 */
+.choice[aria-pressed="true"] {
+  border-color: var(--state);
+  background: var(--state);
+  color: var(--on-state);
+  font-weight: var(--font-weight-bold);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--touch-size);
+}
+
+.check input {
+  width: var(--check-size);
+  min-height: var(--check-size);
+  margin: 0;
+}
+
 /* ───── 알림, 로딩, 다시 시도 ───── */
 
 .loading {
@@ -354,6 +506,14 @@ input:read-only {
     flex: none;
     justify-content: flex-start;
     padding: 0 var(--space-l);
+  }
+
+  .student-buttons { grid-template-columns: repeat(auto-fill, minmax(var(--student-button-width), 1fr)); }
+
+  /* PC에서는 입력창을 화면 가운데에 놓는다 */
+  .sheet {
+    margin: auto;
+    border-radius: var(--radius);
   }
 
   .toast,
