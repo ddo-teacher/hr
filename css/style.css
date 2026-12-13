@@ -1,0 +1,255 @@
+/* ════════════════════════════════════════════════════════
+   디자인 변수
+   디자인을 바꿀 때는 이 :root 안의 값만 고친다.
+   아래쪽 코드에는 색·글꼴·간격·모서리 값을 직접 쓰지 않는다.
+   (--color-primary를 바꾸면 index.html의 theme-color,
+    manifest.webmanifest의 theme_color도 같은 색으로 맞춘다)
+   ════════════════════════════════════════════════════════ */
+:root {
+  /* 기본 색 */
+  --color-primary: #2f5d8a;
+  --color-on-primary: #ffffff;
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-text: #1f2328;
+  --color-text-sub: #5b6470;
+  --color-border: #8a929c;
+  --color-line: #dde1e6;
+  --color-error: #b3261e;
+  --color-toast: #2b2f36;
+  --color-on-toast: #ffffff;
+
+  /* 출결 상태 색 (기능이므로 뜻을 바꾸지 않는다) */
+  --color-absent: #d32f2f;      /* 결석: 빨강 */
+  --color-late: #ef6c00;        /* 지각: 주황 */
+  --color-early: #fbc02d;       /* 조퇴: 노랑 */
+  --color-skip: #7b1fa2;        /* 결과: 보라 */
+  --color-approved: #1976d2;    /* 출석인정: 파랑 */
+  --color-neis-done: #9e9e9e;   /* 나이스 입력 완료: 회색 */
+
+  /* 글꼴 (기기에 있는 글꼴만 쓴다) */
+  --font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-size: 16px;
+  --font-size-title: 20px;
+  --font-weight-bold: 700;
+  --line-height: 1.6;
+
+  /* 간격 */
+  --space-s: 8px;
+  --space-m: 16px;
+  --space-l: 24px;
+
+  /* 모서리와 테두리 */
+  --radius: 8px;
+  --border-width: 1px;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+  /* 크기 */
+  --touch-size: 44px;           /* 버튼 최소 크기 */
+  --menu-height: 56px;          /* 폰 아래쪽 메뉴 높이 */
+  --menu-width: 180px;          /* PC 왼쪽 메뉴 너비 */
+  --form-width: 420px;
+  --content-width: 1100px;
+}
+
+/* ───── 공통 ───── */
+
+* { box-sizing: border-box; }
+
+/* hidden을 붙인 것은 어떤 경우에도 보이지 않게 한다 */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
+/* ───── 버튼과 입력칸 ───── */
+
+.button,
+input {
+  min-height: var(--touch-size);
+  padding: var(--space-s) var(--space-m);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.button { cursor: pointer; }
+
+.button-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.button:disabled { opacity: 0.5; cursor: default; }
+
+input { width: 100%; }
+
+/* ───── 시작·로그인 화면 ───── */
+
+.screen {
+  max-width: var(--form-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: var(--space-m) 0;
+}
+
+.form .button { margin-top: var(--space-s); }
+
+.form-error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+/* ───── 앱 화면: 폰 ───── */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  border-bottom: var(--border-width) solid var(--color-line);
+  background: var(--color-surface);
+}
+
+#class-name { color: var(--color-text-sub); }
+
+.app-main {
+  max-width: var(--content-width);
+  padding: var(--space-m);
+  /* 아래쪽 메뉴에 내용이 가려지지 않게 비워 둔다 */
+  padding-bottom: calc(var(--menu-height) + var(--space-l) + env(safe-area-inset-bottom));
+}
+
+.empty { color: var(--color-text-sub); }
+
+.menu {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--border-width) solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.menu a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--menu-height);
+  color: var(--color-text-sub);
+  text-decoration: none;
+}
+
+/* 지금 보고 있는 탭 */
+.menu a[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ───── 알림, 로딩, 다시 시도 ───── */
+
+.loading {
+  position: fixed;
+  top: var(--space-s);
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+  padding: 0 var(--space-m);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.toast,
+.retry-box {
+  position: fixed;
+  bottom: calc(var(--menu-height) + var(--space-m) + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.toast {
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100% - var(--space-m) * 2);
+  padding: var(--space-s) var(--space-l);
+  background: var(--color-toast);
+  color: var(--color-on-toast);
+  visibility: hidden;
+}
+
+.toast.is-visible { visibility: visible; }
+
+.retry-box {
+  z-index: 20;
+  width: calc(100% - var(--space-m) * 2);
+  max-width: var(--form-width);
+  padding: var(--space-m);
+  border: var(--border-width) solid var(--color-error);
+  background: var(--color-surface);
+}
+
+.retry-box p { margin: 0 0 var(--space-s); }
+
+.retry-buttons {
+  display: flex;
+  gap: var(--space-s);
+}
+
+.retry-buttons .button { flex: 1; }
+
+/* ───── 앱 화면: PC (폭 900px 이상) ───── */
+
+@media (min-width: 900px) {
+  .app { padding-left: var(--menu-width); }
+
+  .app-main { padding-bottom: var(--space-l); }
+
+  .menu {
+    top: 0;
+    right: auto;
+    flex-direction: column;
+    width: var(--menu-width);
+    padding: var(--space-m) 0;
+    border-top: 0;
+    border-right: var(--border-width) solid var(--color-line);
+  }
+
+  .menu a {
+    flex: none;
+    justify-content: flex-start;
+    padding: 0 var(--space-l);
+  }
+
+  .toast,
+  .retry-box { bottom: var(--space-l); }
+}

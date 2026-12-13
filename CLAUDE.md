@@ -17,6 +17,7 @@
 - 주소가 `https://ddo-teacher.github.io/hr/`처럼 하위 폴더이므로, 파일 경로는 `/css/...`가 아니라 `css/...` 같은 상대 경로로 쓴다.
 - 백엔드: Google Apps Script + 구글 시트.
 - 오프라인 기능은 만들지 않는다. `sw.js`는 화면 파일만 다루고 Apps Script 요청·응답은 저장하지 않는다.
+- 화면 파일(js, css 등)을 새로 만들면 `sw.js`의 `FILES` 목록에도 추가한다.
 
 ## 폴더 구조
 
@@ -30,6 +31,7 @@ gas/server.js          실제 서버 코드
 gas/loader/            Apps Script에 붙여넣을 Loader (저장소에는 보관용)
 manifest.webmanifest   앱 설치 정보
 sw.js                  서비스 워커
+tools/, preview.bat    내 컴퓨터에서 미리 보는 도구 (앱에는 쓰이지 않음)
 ```
 
 ## 서버: Loader 방식

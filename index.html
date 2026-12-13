@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 이 앱의 파일과 Apps Script에만 연결되도록 막아 두는 안전장치 -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="robots" content="noindex">
+  <!-- 앱 창 위쪽 색. css/style.css의 --color-primary와 같은 값으로 맞춘다 -->
+  <meta name="theme-color" content="#2f5d8a">
+  <title>담임노트</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- 서버와 주고받는 동안 맨 위에 나타나는 표시 -->
+  <div id="loading" class="loading" role="status" hidden>불러오는 중…</div>
+
+  <!-- 첫 실행 1단계: Apps Script 주소 -->
+  <main id="screen-address" class="screen" hidden>
+    <h1>담임노트 시작하기</h1>
+    <p>Apps Script에서 배포할 때 받은 웹 앱 주소를 붙여넣어 주세요. 주소는 이 기기에만 저장돼요.</p>
+    <form id="form-address" class="form" novalidate>
+      <label for="input-address">웹 앱 주소</label>
+      <input id="input-address" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+        spellcheck="false" placeholder="https://script.google.com/…/exec">
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">다음</button>
+    </form>
+  </main>
+
+  <!-- 첫 실행 2단계: 교사 비밀번호 만들기 (서버에 비밀번호가 없을 때만) -->
+  <main id="screen-password" class="screen" hidden>
+    <h1>교사 비밀번호 만들기</h1>
+    <p>앞으로 로그인할 때 쓸 비밀번호예요. 다른 사이트에서 쓰지 않는 것으로 8자 이상 정해 주세요.</p>
+    <form id="form-password" class="form" novalidate>
+      <label for="input-new-password">비밀번호</label>
+      <input id="input-new-password" type="password" autocomplete="new-password">
+      <label for="input-new-password2">비밀번호 한 번 더</label>
+      <input id="input-new-password2" type="password" autocomplete="new-password">
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">만들기</button>
+    </form>
+  </main>
+
+  <!-- 로그인 -->
+  <main id="screen-login" class="screen" hidden>
+    <h1>담임노트</h1>
+    <form id="form-login" class="form" novalidate>
+      <label for="input-login">교사 비밀번호</label>
+      <input id="input-login" type="password" autocomplete="current-password">
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">로그인</button>
+    </form>
+    <button type="button" id="button-change-address" class="button">웹 앱 주소 다시 입력</button>
+  </main>
+
+  <!-- 첫 실행 3단계: 학급 정보 -->
+  <main id="screen-class" class="screen" hidden>
+    <h1>학급 정보</h1>
+    <form id="form-class" class="form" novalidate>
+      <label for="input-year">학년도</label>
+      <input id="input-year" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label for="input-grade">학년</label>
+      <input id="input-grade" type="text" inputmode="numeric" maxlength="1" autocomplete="off">
+      <label for="input-class">반</label>
+      <input id="input-class" type="text" maxlength="10" autocomplete="off">
+      <label for="input-teacher">담임명</label>
+      <input id="input-teacher" type="text" maxlength="30" autocomplete="off">
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button-primary">저장하고 시작</button>
+    </form>
+  </main>
+
+  <!-- 로그인한 뒤의 앱 화면 -->
+  <div id="screen-app" class="app" hidden>
+    <header class="app-header">
+      <h1 id="tab-title">홈</h1>
+      <span id="class-name"></span>
+    </header>
+
+    <!-- 폰에서는 아래쪽, PC에서는 왼쪽에 놓인다 -->
+    <nav class="menu" aria-label="주 메뉴">
+      <a href="#home">홈</a>
+      <a href="#attendance">출결</a>
+      <a href="#notes">기록</a>
+      <a href="#students">학생</a>
+      <a href="#more">더보기</a>
+    </nav>
+
+    <main class="app-main">
+      <section id="tab-home" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-attendance" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-notes" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-students" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-more" hidden>
+        <p class="empty">준비 중이에요.</p>
+        <button type="button" id="button-logout" class="button">로그아웃</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- 연결에 실패했을 때 나타나는 '다시 시도' 안내 -->
+  <div id="retry-box" class="retry-box" role="alert" hidden>
+    <p id="retry-message"></p>
+    <div class="retry-buttons">
+      <button type="button" id="button-retry" class="button button-primary">다시 시도</button>
+      <button type="button" id="button-retry-close" class="button">닫기</button>
+    </div>
+  </div>
+
+  <!-- '저장됨' 같은 짧은 알림 -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <noscript>이 앱을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>
