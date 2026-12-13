@@ -1,0 +1,31 @@
+# 명렬표 (학생 개인정보) - 파일 형식과 관계없이 제외
+*명렬표*
+*명렬*
+
+# 엑셀·CSV 파일
+*.[xX][lL][sS]
+*.[xX][lL][sS][xXmMbB]
+*.[xX][lL][tT]
+*.[xX][lL][tT][xXmM]
+*.[cC][sS][vV]
+*.[tT][sS][vV]
+
+# 개인 메모 파일
+*메모*
+[mM][eE][mM][oO].*
+*.[mM][eE][mM][oO].*
+[mM][eE][mM][oO]/
+[nN][oO][tT][eE][sS].*
+
+# 비밀번호·키 등 설정 파일
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# 운영체제·임시 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.tmp
