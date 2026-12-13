@@ -73,6 +73,7 @@ const ACTIONS = {
   deleteAttendance: { run: deleteAttendance, write: true },
   listNotes: { run: listNotes },
   saveNote: { run: saveNote, write: true },
+  saveNotes: { run: saveNotes, write: true },
   deleteNote: { run: deleteNote, write: true },
   markNeis: { run: markNeis, write: true },
 };
@@ -373,7 +374,7 @@ function saveAttendance(data) {
   const needsProof = reason !== '미인정';
   return saveRecord('출결', input, {
     '날짜': checkDate(input['날짜']),
-    '학번': checkStudent(input['학번']),
+    '학번': checkStudent(input['학번'], studentIds()),
     '종류': kind,
     '사유': reason,
     '교시': checkPeriods(input['교시'], kind),
@@ -415,15 +416,46 @@ function listNotes(data) {
 /** 누가기록 한 건 저장. data: {record: {...}}. record.id가 있으면 수정, 없으면 새로 만든다. */
 function saveNote(data) {
   const input = recordInput(data);
+  return saveRecord('누가기록', input, noteFields(input, studentIds()));
+}
+
+/**
+ * 새 누가기록 여러 건을 한 번에 저장한다. data: {records: [{...}, {...}]}
+ * 먼저 모두 확인하므로, 하나라도 잘못되면 아무것도 저장하지 않는다.
+ */
+function saveNotes(data) {
+  const list = data.records;
+  if (!Array.isArray(list) || list.length === 0) throw new UserError('저장할 기록이 없어요.');
+  if (list.length > MAX_STUDENTS) throw new UserError('한 번에 ' + MAX_STUDENTS + '건까지 저장할 수 있어요.');
+
+  const table = readTable('누가기록');
+  const ids = studentIds();
+  const records = list.map((input) => {
+    if (!isObject(input)) throw new UserError('저장할 기록이 없어요.');
+    return newRecord(input, noteFields(input, ids));
+  });
+  // 번호가 이미 있으면 앞선 요청이 저장된 것이다. 또 만들지 않고 내용만 맞춘다.
+  const added = [];
+  const saved = records.map((record) => {
+    const row = table.rows.find((r) => r.id === record.id);
+    if (row) return changeRecord(table, '누가기록', row, record);
+    added.push(record);
+    return completeRecord(table, record);
+  });
+  appendRows(table, added);
+  return saved;
+}
+
+function noteFields(input, ids) {
   const text = cleanText(input['내용'], 2000, '내용');
   if (!text) throw new UserError('내용을 적어 주세요.');
-  return saveRecord('누가기록', input, {
+  return {
     '날짜': checkDate(input['날짜']),
-    '학번': checkStudent(input['학번']),
+    '학번': checkStudent(input['학번'], ids),
     '태그': pick(input['태그'], NOTE_TAGS, '태그'),
     '내용': text,
     '행특후보': yesNo(input['행특후보']),
-  });
+  };
 }
 
 /** 누가기록 한 건 지우기. data: {id} */
@@ -460,18 +492,24 @@ function markNeis(data) {
  */
 function saveRecord(tabName, input, fields) {
   const table = readTable(tabName);
-  if (!input.id) {
-    const newId = /^[0-9a-f-]{36}$/.test(input.newId) ? input.newId : Utilities.getUuid();
-    const saved = table.rows.find((row) => row.id === newId);
-    if (saved) return completeRecord(table, saved);
-    const record = { id: newId, '기록일시': nowText(), '나이스입력': 'N' };
-    Object.assign(record, fields);
-    appendRows(table, [record]);
-    return completeRecord(table, record);
-  }
+  if (input.id) return changeRecord(table, tabName, findRecord(table, input.id), fields);
 
-  const row = findRecord(table, input.id);
-  const changes = Object.assign({}, fields);
+  const record = newRecord(input, fields);
+  const saved = table.rows.find((row) => row.id === record.id);
+  if (saved) return completeRecord(table, saved);
+  appendRows(table, [record]);
+  return completeRecord(table, record);
+}
+
+/** 새 기록에 공통 칸(id, 기록일시, 나이스입력)을 붙인다 */
+function newRecord(input, fields) {
+  const id = /^[0-9a-f-]{36}$/.test(input.newId) ? input.newId : Utilities.getUuid();
+  return Object.assign({ id: id, '기록일시': nowText(), '나이스입력': 'N' }, fields);
+}
+
+/** 이미 있는 기록(row)의 내용을 고친다. id와 기록일시는 바꾸지 않는다. */
+function changeRecord(table, tabName, row, fields) {
+  const changes = Object.assign({}, fields, { id: row.id, '기록일시': row['기록일시'], '나이스입력': row['나이스입력'] });
   // 나이스에 옮긴 내용이 바뀌었으면 다시 옮겨야 하므로 '미입력'으로 되돌린다.
   if (NEIS_FIELDS[tabName].some((key) => fields[key] !== row[key])) changes['나이스입력'] = 'N';
   updateRow(table, row, changes);
@@ -603,10 +641,15 @@ function checkDate(value) {
   return value;
 }
 
+/** 명렬표에 있는 학번 전체 */
+function studentIds() {
+  return new Set(readTable('학생').rows.map((row) => row['학번']));
+}
+
 /** 명렬표에 있는 학번인지 확인한다 */
-function checkStudent(value) {
+function checkStudent(value, ids) {
   const id = cleanText(value, 20, '학번');
-  if (!id || !readTable('학생').rows.some((row) => row['학번'] === id)) {
+  if (!ids.has(id)) {
     throw new UserError('명렬표에 없는 학생이에요.');
   }
   return id;

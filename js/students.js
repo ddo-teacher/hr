@@ -328,9 +328,17 @@ function finish(message, from) {
 
 // ───────────── 상세 ─────────────
 
+let detailListener = () => {};
+
+/** 상세 화면을 열 때 부를 함수를 정한다. 아래쪽의 타임라인은 timeline.js가 그린다. */
+export function onStudentDetail(callback) {
+  detailListener = callback;
+}
+
 function showDetail(student) {
   $('detail-name').textContent = student['이름'];
   $('detail-info').textContent = student['번호'] + '번 · ' + describe(student);
   $('detail-edit').href = '#students/edit/' + student['학번'];
   showView('detail');
+  detailListener(student);
 }

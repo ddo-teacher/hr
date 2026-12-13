@@ -234,7 +234,7 @@ function symbol(record) {
 }
 
 /** 종류와 사유별 건수. 결과는 '2(5)'처럼 교시 수를 함께 적는다. 없으면 빈칸. */
-function total(records, kind, reason) {
+export function total(records, kind, reason) {
   const found = records.filter((record) => record['종류'] === kind && record['사유'] === reason);
   if (found.length === 0) return '';
   if (kind !== '결과') return found.length;

@@ -64,6 +64,29 @@ function answerRetry(answer) {
 $('button-retry').addEventListener('click', () => answerRetry(true));
 $('button-retry-close').addEventListener('click', () => answerRetry(false));
 
+// ───── 고르는 버튼 묶음 ─────
+
+/**
+ * 버튼 묶음을 만든다. choices는 [값, 보여 줄 글] 목록이고, 누르면 onPick(값)을 부른다.
+ * classOf(값)은 골랐을 때의 색을 정하는 css 이름을 돌려준다.
+ */
+export function makeChoices(id, choices, onPick, classOf = () => 'is-plain') {
+  $(id).replaceChildren(...choices.map(([value, text]) => {
+    const button = make('button', 'button choice ' + classOf(value), text);
+    button.type = 'button';
+    button.value = value;
+    button.addEventListener('click', () => onPick(value));
+    return button;
+  }));
+}
+
+/** 고른 버튼을 칠한다. isPicked(값)이 참이면 고른 것이다. */
+export function markPicked(id, isPicked) {
+  $(id).querySelectorAll('button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(isPicked(button.value)));
+  });
+}
+
 // ───── 입력 양식 ─────
 
 /**

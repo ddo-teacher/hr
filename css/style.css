@@ -60,6 +60,7 @@
   --student-button-height: 64px; /* 출결 화면의 이름 버튼 */
   --student-button-width: 140px; /* PC에서 이름 버튼의 최소 너비 */
   --check-size: 24px;
+  --floating-space: 80px;       /* '+ 기록' 버튼이 차지하는 아래쪽 자리 */
   --day-width: 32px;            /* 월별 표의 날짜 칸 너비 */
   --name-width: 112px;          /* 월별 표의 이름 칸 너비 */
   --list-width: 640px;
@@ -180,8 +181,8 @@ input:read-only {
 .app-main {
   max-width: var(--content-width);
   padding: var(--space-m);
-  /* 아래쪽 메뉴에 내용이 가려지지 않게 비워 둔다 */
-  padding-bottom: calc(var(--menu-height) + var(--space-l) + env(safe-area-inset-bottom));
+  /* 아래쪽 메뉴와 '+ 기록' 버튼에 내용이 가려지지 않게 비워 둔다 */
+  padding-bottom: calc(var(--menu-height) + var(--floating-space) + env(safe-area-inset-bottom));
 }
 
 .empty,
@@ -410,6 +411,8 @@ input:read-only {
   gap: var(--space-s);
 }
 
+.choices-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .form .choice {
   margin: 0;
   padding: 0;
@@ -422,6 +425,36 @@ input:read-only {
   background: var(--state);
   color: var(--on-state);
   font-weight: var(--font-weight-bold);
+}
+
+/* ───── 누가기록과 학생 타임라인 ───── */
+
+/* 모든 탭의 오른쪽 아래에 떠 있는 '+ 기록' 버튼 */
+.floating {
+  position: fixed;
+  right: var(--space-m);
+  bottom: calc(var(--menu-height) + var(--space-m) + env(safe-area-inset-bottom));
+  z-index: 10;
+  box-shadow: var(--shadow);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  max-width: var(--list-width);
+  margin: var(--space-s) 0;
+}
+
+.filters input { grid-column: 1 / -1; }
+
+.note-text { white-space: pre-wrap; }
+
+.star { color: var(--color-text-sub); }
+
+.totals {
+  max-width: var(--form-width);
+  margin-top: var(--space-s);
 }
 
 /* ───── 출결: 월별 보기 ───── */
@@ -568,7 +601,9 @@ input:read-only {
 @media (min-width: 900px) {
   .app { padding-left: var(--menu-width); }
 
-  .app-main { padding-bottom: var(--space-l); }
+  .app-main { padding-bottom: var(--floating-space); }
+
+  .floating { bottom: var(--space-l); }
 
   .menu {
     top: 0;

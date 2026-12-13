@@ -10,9 +10,11 @@ import { $, showToast, onSubmit } from './ui.js';
 import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
 import { today, schoolYearOf } from './dates.js';
-import { showStudents, clearStudents } from './students.js';
+import { showStudents, clearStudents, onStudentDetail } from './students.js';
 import { showDay, clearAttendance } from './attendance.js';
 import { showMonth, clearMonth } from './attendance-month.js';
+import { showNotes, clearNotes, reopenFailedNote } from './notes.js';
+import { showTimeline, clearTimeline } from './timeline.js';
 import { showSettings, useSettings } from './settings.js';
 
 // 웹 앱 주소 모양 (학교·회사 계정은 가운데에 a/macros/도메인/이 들어간다)
@@ -47,6 +49,7 @@ function showTab() {
   $('tab-title').textContent = TABS[current];
   window.scrollTo(0, 0);
   if (current === 'attendance') showAttendance(path);
+  if (current === 'notes') showNotes();
   if (current === 'students') showStudents(path);
   if (current === 'more') showSettings();
 }
@@ -165,6 +168,7 @@ function startApp(settings) {
     showScreen('app');
     showTab();
   }
+  reopenFailedNote(); // 로그인이 만료되어 저장하지 못한 기록이 있으면 다시 연다
 }
 
 $('button-logout').addEventListener('click', () => {
@@ -178,9 +182,13 @@ window.addEventListener('login-required', () => {
   clearStudents();
   clearAttendance();
   clearMonth();
+  clearNotes();
+  clearTimeline();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });
+
+onStudentDetail(showTimeline);
 
 window.addEventListener('hashchange', () => {
   if (!$('screen-app').hidden) showTab();

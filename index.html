@@ -148,7 +148,17 @@
           </div>
         </div>
       </section>
-      <section id="tab-notes" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-notes" hidden>
+        <div class="filters">
+          <select id="filter-student" aria-label="학생"><option value="">모든 학생</option></select>
+          <select id="filter-tag" aria-label="태그"><option value="">모든 태그</option></select>
+          <input id="filter-text" type="search" placeholder="내용, 이름 검색" aria-label="검색" autocomplete="off">
+        </div>
+        <div id="notes-content" hidden>
+          <p id="notes-summary" role="status"></p>
+          <ul id="notes-rows" class="record-rows"></ul>
+        </div>
+      </section>
       <section id="tab-students" hidden>
 
         <!-- 목록 -->
@@ -208,7 +218,7 @@
           </form>
         </div>
 
-        <!-- 상세 (P6에서 타임라인이 들어갈 자리) -->
+        <!-- 상세: 올해 출결 합계와 타임라인 -->
         <div id="students-detail" hidden>
           <div class="toolbar">
             <a href="#students" class="button">← 목록</a>
@@ -216,7 +226,17 @@
           </div>
           <h2 id="detail-name"></h2>
           <p id="detail-info"></p>
-          <p class="empty">출결과 기록을 날짜순으로 보여 줄 자리예요. 준비 중이에요.</p>
+          <div id="detail-content" hidden>
+            <h3 id="detail-totals-title"></h3>
+            <table id="detail-totals" class="table totals"></table>
+            <p class="help">결과의 괄호 안은 교시 수예요.</p>
+            <div class="filters">
+              <select id="timeline-type" aria-label="종류"><option value="">모든 기록</option></select>
+              <input id="timeline-text" type="search" placeholder="내용 검색" aria-label="검색" autocomplete="off">
+            </div>
+            <p id="timeline-empty"></p>
+            <ul id="timeline-rows" class="record-rows"></ul>
+          </div>
         </div>
       </section>
       <section id="tab-more" hidden>
@@ -237,7 +257,40 @@
         <button type="button" id="button-logout" class="button">로그아웃</button>
       </section>
     </main>
+
+    <!-- 어느 탭에서든 누가기록을 바로 쓰는 버튼 -->
+    <button type="button" id="button-new-note" class="button button-primary floating">+ 기록</button>
   </div>
+
+  <!-- 누가기록 입력창 -->
+  <dialog id="note-sheet" class="sheet" aria-labelledby="note-title">
+    <div class="sheet-body">
+      <div class="sheet-header">
+        <h2 id="note-title"></h2>
+        <button type="button" id="button-close-note" class="button">닫기</button>
+      </div>
+      <form id="form-note" class="form" novalidate>
+        <div id="field-note-students">
+          <p id="label-note-students" class="help" role="status"></p>
+          <div id="pick-student" class="choices choices-3" role="group" aria-labelledby="label-note-students"></div>
+        </div>
+        <p class="help">태그</p>
+        <div id="pick-tag" class="choices choices-3" role="group" aria-label="태그"></div>
+        <label for="input-note">내용</label>
+        <textarea id="input-note" rows="3" maxlength="2000" aria-describedby="note-help"></textarea>
+        <p id="note-help" class="help">관찰한 사실을 짧게 적어 주세요. 건강이나 가정 사정은 자세히 쓰지 않아요.</p>
+        <label class="check"><input id="input-star" type="checkbox"> ★ 행특 후보</label>
+        <label for="input-note-date">날짜</label>
+        <input id="input-note-date" type="date" required>
+        <p class="form-error" role="alert" hidden></p>
+        <button type="submit" class="button button-primary">저장</button>
+      </form>
+      <form id="form-note-delete" class="form" novalidate>
+        <p class="form-error" role="alert" hidden></p>
+        <button type="submit" class="button button-danger">이 기록 삭제</button>
+      </form>
+    </div>
+  </dialog>
 
   <!-- 출결 입력창: 학생 이름을 누르면 아래에서 올라온다 -->
   <dialog id="attendance-sheet" class="sheet" aria-labelledby="sheet-title">

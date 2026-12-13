@@ -3,7 +3,7 @@
  * 월별 보기(#attendance/month)는 attendance-month.js에 있다.
  */
 
-import { $, showToast, onSubmit, make } from './ui.js';
+import { $, showToast, onSubmit, make, makeChoices, markPicked } from './ui.js';
 import { today, addDays, dateLabel } from './dates.js';
 import { getStudents, getActiveStudents } from './students.js';
 import {
@@ -210,40 +210,26 @@ function renderInput() {
   $('field-proof').hidden = !input.reason || input.reason === '미인정';
 }
 
-function markPicked(id, isPicked) {
-  $(id).querySelectorAll('button').forEach((button) => {
-    button.setAttribute('aria-pressed', String(isPicked(button.value)));
-  });
-}
+const sameText = (value) => [value, value]; // 값과 보여 줄 글이 같은 버튼
 
-/** 고르는 버튼 묶음을 만든다 */
-function makeChoices(id, values, onPick, classOf = () => '') {
-  $(id).replaceChildren(...values.map((value) => {
-    const button = make('button', ('button choice ' + classOf(value)).trim(), value);
-    button.type = 'button';
-    button.value = value;
-    button.addEventListener('click', () => {
-      onPick(value);
-      renderInput();
-    });
-    return button;
-  }));
-}
-
-makeChoices('pick-kind', KINDS, (value) => {
+makeChoices('pick-kind', KINDS.map(sameText), (value) => {
   input.kind = value;
   // 결과만 교시를 여러 개 고를 수 있다
   if (value === '결석' || (value !== '결과' && input.periods.length > 1)) input.periods = [];
+  renderInput();
 }, (value) => KIND_CLASS[value]);
 
-makeChoices('pick-reason', REASONS, (value) => { input.reason = value; },
-  (value) => (value === '출석인정' ? 'is-approved' : 'is-plain'));
+makeChoices('pick-reason', REASONS.map(sameText), (value) => {
+  input.reason = value;
+  renderInput();
+}, (value) => (value === '출석인정' ? 'is-approved' : 'is-plain'));
 
-makeChoices('pick-period', PERIODS, (value) => {
+makeChoices('pick-period', PERIODS.map(sameText), (value) => {
   const rest = input.periods.filter((period) => period !== value);
   if (rest.length < input.periods.length) input.periods = rest; // 다시 누르면 취소
   else input.periods = input.kind === '결과' ? [...rest, value] : [value];
-}, () => 'is-plain');
+  renderInput();
+});
 
 onSubmit('form-attendance', async () => {
   if (!input.kind) throw new Error('결석, 지각, 조퇴, 결과 중에서 골라 주세요.');
