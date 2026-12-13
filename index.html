@@ -96,7 +96,76 @@
       <section id="tab-home" hidden><p class="empty">준비 중이에요.</p></section>
       <section id="tab-attendance" hidden><p class="empty">준비 중이에요.</p></section>
       <section id="tab-notes" hidden><p class="empty">준비 중이에요.</p></section>
-      <section id="tab-students" hidden><p class="empty">준비 중이에요.</p></section>
+      <section id="tab-students" hidden>
+
+        <!-- 목록 -->
+        <div id="students-list" hidden>
+          <div class="toolbar">
+            <a href="#students/paste" class="button button-primary">명렬표 붙여넣기</a>
+            <a href="#students/new" class="button">학생 추가</a>
+          </div>
+          <p id="students-summary"></p>
+          <ul id="students-rows" class="student-rows"></ul>
+        </div>
+
+        <!-- 붙여넣기 등록 -->
+        <div id="students-paste" hidden>
+          <a href="#students" class="button">← 목록</a>
+          <form id="form-paste" class="form" novalidate>
+            <label for="input-paste">엑셀이나 나이스에서 번호, 학번, 이름 세 칸을 복사해 붙여넣어 주세요.</label>
+            <textarea id="input-paste" rows="8" autocomplete="off" spellcheck="false"
+              placeholder="1 20501 테스트1&#10;2 20502 테스트2"></textarea>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="submit" class="button button-primary">미리보기</button>
+          </form>
+          <form id="form-register" class="form" novalidate hidden>
+            <p id="preview-summary" role="status"></p>
+            <table class="table">
+              <thead><tr><th>번호</th><th>학번</th><th>이름</th><th>확인</th></tr></thead>
+              <tbody id="preview-rows"></tbody>
+            </table>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="submit" id="button-register" class="button button-primary">등록</button>
+          </form>
+        </div>
+
+        <!-- 한 명 추가·수정 -->
+        <div id="students-form" hidden>
+          <a href="#students" class="button">← 목록</a>
+          <form id="form-student" class="form" novalidate>
+            <h2 id="student-form-title"></h2>
+            <label for="input-student-number">번호</label>
+            <input id="input-student-number" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
+            <label for="input-student-id">학번</label>
+            <input id="input-student-id" type="text" inputmode="numeric" maxlength="20" autocomplete="off"
+              aria-describedby="student-id-help">
+            <p id="student-id-help" class="help">학번은 출결·기록과 연결되어 있어 바꿀 수 없어요. 잘못 적었다면 지우고 다시 추가해 주세요.</p>
+            <label for="input-student-name">이름</label>
+            <input id="input-student-name" type="text" maxlength="30" autocomplete="off">
+            <label for="input-student-type">구분</label>
+            <select id="input-student-type"><option>일반</option><option>정원외</option></select>
+            <label for="input-student-state">상태</label>
+            <select id="input-student-state"><option>재학</option><option>전출</option></select>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="submit" class="button button-primary">저장</button>
+          </form>
+          <form id="form-delete" class="form" novalidate>
+            <p class="form-error" role="alert" hidden></p>
+            <button type="submit" class="button button-danger">이 학생 삭제</button>
+          </form>
+        </div>
+
+        <!-- 상세 (P6에서 타임라인이 들어갈 자리) -->
+        <div id="students-detail" hidden>
+          <div class="toolbar">
+            <a href="#students" class="button">← 목록</a>
+            <a id="detail-edit" href="#students" class="button">수정</a>
+          </div>
+          <h2 id="detail-name"></h2>
+          <p id="detail-info"></p>
+          <p class="empty">출결과 기록을 날짜순으로 보여 줄 자리예요. 준비 중이에요.</p>
+        </div>
+      </section>
       <section id="tab-more" hidden>
         <p class="empty">준비 중이에요.</p>
         <button type="button" id="button-logout" class="button">로그아웃</button>

@@ -17,6 +17,7 @@ const FILES = [
   'js/app.js',
   'js/api.js',
   'js/storage.js',
+  'js/students.js',
   'js/ui.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

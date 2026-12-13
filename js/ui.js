@@ -1,8 +1,17 @@
 /**
- * 여러 화면에서 함께 쓰는 표시 기능: 알림, 로딩, 다시 시도 안내
+ * 여러 화면에서 함께 쓰는 기능: 화면 조각 만들기, 알림, 로딩, 다시 시도 안내, 입력 양식
  */
 
 export const $ = (id) => document.getElementById(id);
+
+/** 화면 조각 하나를 만든다. 예: make('span', 'student-number', 1) → <span class="student-number">1</span> */
+export function make(tag, className = '', text = '') {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  // innerHTML 대신 textContent를 써서, 이름이나 메모에 든 글이 코드로 실행되지 않게 한다
+  element.textContent = text;
+  return element;
+}
 
 // ───── 짧은 알림 ─────
 
@@ -54,3 +63,32 @@ function answerRetry(answer) {
 
 $('button-retry').addEventListener('click', () => answerRetry(true));
 $('button-retry-close').addEventListener('click', () => answerRetry(false));
+
+// ───── 입력 양식 ─────
+
+/**
+ * 양식의 버튼을 눌렀을 때 할 일을 연결한다.
+ * 처리하는 동안 버튼을 잠가 두 번 눌리지 않게 하고, 오류는 버튼 위에 보여 준다.
+ */
+export function onSubmit(formId, work) {
+  const form = $(formId);
+  const button = form.querySelector('button[type="submit"]');
+  const error = form.querySelector('.form-error');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      await work();
+    } catch (err) {
+      // '다시 시도' 안내를 보고 닫은 경우에는 같은 말을 또 보여 주지 않는다
+      if (!err.cancelled) {
+        error.textContent = err.message;
+        error.hidden = false;
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

@@ -42,6 +42,7 @@
   /* 모서리와 테두리 */
   --radius: 8px;
   --border-width: 1px;
+  --opacity-dim: 0.5;           /* 전출 학생, 누를 수 없는 버튼 */
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 
   /* 크기 */
@@ -49,6 +50,8 @@
   --menu-height: 56px;          /* 폰 아래쪽 메뉴 높이 */
   --menu-width: 180px;          /* PC 왼쪽 메뉴 너비 */
   --form-width: 420px;
+  --list-width: 640px;
+  --number-width: 28px;         /* 학생 번호 칸 너비 */
   --content-width: 1100px;
 }
 
@@ -70,7 +73,8 @@ body {
   overflow-wrap: anywhere;
 }
 
-h1 {
+h1,
+h2 {
   margin: 0;
   font-size: var(--font-size-title);
 }
@@ -78,7 +82,9 @@ h1 {
 /* ───── 버튼과 입력칸 ───── */
 
 .button,
-input {
+input,
+select,
+textarea {
   min-height: var(--touch-size);
   padding: var(--space-s) var(--space-m);
   border: var(--border-width) solid var(--color-border);
@@ -90,15 +96,37 @@ input {
 
 .button { cursor: pointer; }
 
+/* 버튼 모양의 링크 */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.button-danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
 .button-primary {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
 
-.button:disabled { opacity: 0.5; cursor: default; }
+.button:disabled { opacity: var(--opacity-dim); cursor: default; }
 
-input { width: 100%; }
+input,
+select,
+textarea { width: 100%; }
+
+textarea { resize: vertical; }
+
+input:read-only {
+  background: var(--color-background);
+  color: var(--color-text-sub);
+}
 
 /* ───── 시작·로그인 화면 ───── */
 
@@ -143,7 +171,85 @@ input { width: 100%; }
   padding-bottom: calc(var(--menu-height) + var(--space-l) + env(safe-area-inset-bottom));
 }
 
-.empty { color: var(--color-text-sub); }
+.empty,
+.help { color: var(--color-text-sub); }
+
+.help { margin: 0; }
+
+.app-main .form { max-width: var(--form-width); }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-bottom: var(--space-m);
+}
+
+/* ───── 표 ───── */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: break-word; /* 학번 같은 숫자가 칸 안에서 두 줄로 잘리지 않게 한다 */
+  background: var(--color-surface);
+}
+
+.table th,
+.table td {
+  padding: var(--space-s);
+  border: var(--border-width) solid var(--color-line);
+  text-align: left;
+}
+
+.table .is-error td { color: var(--color-error); }
+
+/* ───── 학생 목록 ───── */
+
+.student-rows {
+  max-width: var(--list-width);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--border-width) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.student-rows:empty { display: none; }
+
+.student-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
+}
+
+.student-row + .student-row { border-top: var(--border-width) solid var(--color-line); }
+
+.student-number {
+  flex: none;
+  width: var(--number-width);
+  color: var(--color-text-sub);
+}
+
+/* 이름은 넓게 눌리도록 남는 자리를 모두 쓴다 */
+.student-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-size);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.student-info { color: var(--color-text-sub); }
+
+.student-row .button { flex: none; }
+
+/* 전출 학생은 흐리게. '수정' 버튼은 그대로 잘 보이게 둔다 */
+.is-moved .student-number,
+.is-moved .student-name,
+.is-moved .student-info { opacity: var(--opacity-dim); }
 
 .menu {
   position: fixed;

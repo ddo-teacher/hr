@@ -16,9 +16,10 @@ const LOGIN_REQUIRED = '로그인이 필요해요';
 
 /** 서버가 거절했거나 요청이 실패했을 때의 오류. message는 화면에 그대로 보여 줘도 된다. */
 export class ApiError extends Error {
-  constructor(message, cancelled = false) {
+  constructor(message, { cancelled = false, needLogin = false } = {}) {
     super(message);
     this.cancelled = cancelled; // '다시 시도' 안내를 이미 보고 닫았으면 true
+    this.needLogin = needLogin; // 로그인이 만료되어 로그인 화면으로 보냈으면 true
   }
 }
 
@@ -37,11 +38,11 @@ export async function callApi(action, data = {}) {
     if (message.startsWith(LOGIN_REQUIRED)) {
       clearLogin();
       window.dispatchEvent(new CustomEvent('login-required'));
-      throw new ApiError(message);
+      throw new ApiError(message, { needLogin: true });
     }
     // 서버가 바쁠 때의 문구도 '다시 시도해 주세요.'로 끝난다
     if (!message.endsWith('다시 시도해 주세요.')) throw new ApiError(message);
-    if (!(await askRetry(message))) throw new ApiError(message, true);
+    if (!(await askRetry(message))) throw new ApiError(message, { cancelled: true });
   }
 }
 

@@ -6,9 +6,10 @@
  *   → 학급 정보가 비어 있으면 학급 정보 입력 → 앱
  */
 
-import { $, showToast } from './ui.js';
+import { $, showToast, onSubmit } from './ui.js';
 import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
+import { showStudents, clearStudents } from './students.js';
 
 // 웹 앱 주소 모양 (학교·회사 계정은 가운데에 a/macros/도메인/이 들어간다)
 const ADDRESS_PATTERN = /^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/;
@@ -26,10 +27,13 @@ function showScreen(name) {
   if (name !== 'app') $('screen-' + name).querySelector('input').focus();
 }
 
-/** 주소 끝의 #home 같은 표시에 맞는 탭을 보여 준다. 뒤로 가기 버튼도 쓸 수 있다. */
+/**
+ * 주소 끝의 #home 같은 표시에 맞는 탭을 보여 준다. 뒤로 가기 버튼도 쓸 수 있다.
+ * #students/20501처럼 '/' 뒤가 있으면 그 탭 안의 세부 화면이다.
+ */
 function showTab() {
-  const hash = location.hash.slice(1);
-  const current = Object.keys(TABS).includes(hash) ? hash : 'home';
+  const [first, ...path] = location.hash.slice(1).split('/');
+  const current = Object.keys(TABS).includes(first) ? first : 'home';
   Object.keys(TABS).forEach((tab) => {
     $('tab-' + tab).hidden = tab !== current;
     const link = document.querySelector('.menu a[href="#' + tab + '"]');
@@ -38,35 +42,7 @@ function showTab() {
   });
   $('tab-title').textContent = TABS[current];
   window.scrollTo(0, 0);
-}
-
-// ───────────── 입력 양식 공통 ─────────────
-
-/**
- * 양식의 버튼을 눌렀을 때 할 일을 연결한다.
- * 처리하는 동안 버튼을 잠가 두 번 눌리지 않게 하고, 오류는 버튼 위에 보여 준다.
- */
-function onSubmit(formId, work) {
-  const form = $(formId);
-  const button = form.querySelector('button[type="submit"]');
-  const error = form.querySelector('.form-error');
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (button.disabled) return;
-    button.disabled = true;
-    error.hidden = true;
-    try {
-      await work();
-    } catch (err) {
-      // '다시 시도' 안내를 보고 닫은 경우에는 같은 말을 또 보여 주지 않는다
-      if (!err.cancelled) {
-        error.textContent = err.message;
-        error.hidden = false;
-      }
-    } finally {
-      button.disabled = false;
-    }
-  });
+  if (current === 'students') showStudents(path);
 }
 
 // ───────────── 첫 실행과 로그인 ─────────────
@@ -174,8 +150,11 @@ async function openApp() {
 function startApp(settings) {
   $('class-name').textContent =
     settings['학년도'] + '학년도 ' + settings['학년'] + '학년 ' + settings['반'].replace(/반$/, '') + '반';
-  showTab();
-  showScreen('app');
+  // 시작할 때 이미 앱 화면을 보여 줬다면 다시 그리지 않는다 (같은 자료를 두 번 받지 않게)
+  if ($('screen-app').hidden) {
+    showScreen('app');
+    showTab();
+  }
 }
 
 $('button-logout').addEventListener('click', () => {
@@ -186,11 +165,14 @@ $('button-logout').addEventListener('click', () => {
 
 // 서버가 '로그인이 필요해요'라고 답하면 api.js가 이 신호를 보낸다
 window.addEventListener('login-required', () => {
+  clearStudents();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });
 
-window.addEventListener('hashchange', showTab);
+window.addEventListener('hashchange', () => {
+  if (!$('screen-app').hidden) showTab();
+});
 
 // ───────────── 시작 ─────────────
 
@@ -201,13 +183,13 @@ async function start() {
     showScreen('login');
   } else {
     // 답을 기다리는 동안 빈 화면이 보이지 않게 앱 틀을 먼저 보여 준다
-    showTab();
     showScreen('app');
+    showTab();
     try {
       await openApp();
     } catch (err) {
       // 연결 실패와 로그인 만료는 이미 안내했다. 그 밖의 오류만 알린다.
-      if (!err.cancelled && getToken()) showToast(err.message);
+      if (!err.cancelled && !err.needLogin) showToast(err.message);
     }
   }
 }
