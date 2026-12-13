@@ -37,6 +37,7 @@ const TABS = {
 
 // 설정 탭에 저장할 수 있는 항목. 새 설정이 필요하면 여기에 추가한다.
 const SETTING_KEYS = ['학년도', '학년', '반', '담임명', '출결마감일',
+  '환산사용', '환산횟수', '연간결석경고일수',
   '결과보고서기한일수', '체험학습연간허용일수', '행특글자수제한'];
 
 // 고를 수 있는 값
@@ -344,13 +345,21 @@ function saveStudents(data) {
 
 // ───────────── 7. 출결 ─────────────
 
-/** 한 달 치 출결을 날짜순으로 돌려준다. data: {month: 'YYYY-MM'} */
+/**
+ * 출결을 날짜순으로 돌려준다.
+ * data: {month: 'YYYY-MM'}이면 한 달 치, {year: '2027'}이면 그 학년도(3월~다음 해 2월) 전체
+ */
 function listAttendance(data) {
-  if (typeof data.month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month)) {
+  let from = data.month;
+  let to = data.month;
+  if (/^\d{4}$/.test(data.year)) {
+    from = data.year + '-03';
+    to = (Number(data.year) + 1) + '-02';
+  } else if (typeof data.month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month)) {
     throw new UserError('몇 월인지 확인해 주세요. (예: 2027-03)');
   }
   return readTable('출결').rows
-    .filter((row) => row.id && row['날짜'].startsWith(data.month + '-'))
+    .filter((row) => row.id && row['날짜'].slice(0, 7) >= from && row['날짜'].slice(0, 7) <= to)
     .map(toRecord)
     .sort((a, b) => compareText(a['날짜'], b['날짜']) || compareText(a['기록일시'], b['기록일시']));
 }

@@ -1,5 +1,5 @@
 /**
- * 출결 자료: 서버에서 월 단위로 받아 두고, 저장·삭제를 화면에 먼저 반영한다.
+ * 출결 자료: 서버에서 받아 월별로 나눠 두고, 저장·삭제를 화면에 먼저 반영한다.
  *
  * 화면에 보이는 것 = 서버에서 받은 자료(months) + 아직 저장 중인 작업(pending)
  * 저장이 실패하면 그 작업만 빼면 되므로, 저절로 원래대로 돌아간다.
@@ -8,43 +8,63 @@
  */
 
 import { callApi } from './api.js';
+import { addMonths } from './dates.js';
 
 const months = new Map(); // '2027-03' → 그 달의 출결 목록
 let pending = []; // 저장 중인 작업: {month, id, record} (record가 null이면 삭제)
 let saveCount = 0; // 저장이 끝난 횟수. 받는 도중에 저장이 끝났는지 알아내는 데 쓴다
-let listener = () => {};
+const listeners = [];
 
-/** 자료가 바뀔 때마다 부를 함수를 정한다 */
+/** 자료가 바뀔 때마다 부를 함수를 더한다 */
 export function onAttendanceChange(callback) {
-  listener = callback;
+  listeners.push(callback);
 }
 
+const notify = () => listeners.forEach((callback) => callback());
+
 /** 그 달의 출결을 서버에서 새로 받는다. month: 'YYYY-MM' */
-export async function loadMonth(month) {
+export function loadMonth(month) {
+  return load({ month }, [month]);
+}
+
+/** 그 학년도(3월~다음 해 2월)의 출결을 한 번에 받는다. year: '2027' */
+export function loadYear(year) {
+  return load({ year }, monthsOfYear(year));
+}
+
+const monthsOfYear = (year) => Array.from({ length: 12 }, (_, i) => addMonths(year + '-03', i));
+
+async function load(range, targets) {
   for (;;) {
     const before = saveCount;
-    const list = await callApi('listAttendance', { month });
+    const list = await callApi('listAttendance', range);
     // 받는 사이에 저장이 끝났으면 받은 자료가 옛것일 수 있으므로 다시 받는다
     if (before === saveCount) {
-      months.set(month, list);
-      listener();
+      targets.forEach((month) => {
+        months.set(month, list.filter((record) => record['날짜'].startsWith(month + '-')));
+      });
+      notify();
       return;
     }
   }
 }
 
 export const hasMonth = (month) => months.has(month);
+export const hasYear = (year) => monthsOfYear(year).every(hasMonth);
 
-/** 하루의 출결 목록. 저장 중인 것에는 saving: true가 붙는다. */
-export function recordsOn(date) {
-  const month = date.slice(0, 7);
+/** 한 달의 출결 목록. 저장 중인 것에는 saving: true가 붙는다. */
+export function recordsInMonth(month) {
   let list = months.get(month) || [];
   pending.filter((job) => job.month === month).forEach((job) => {
     const rest = list.filter((record) => record.id !== job.id);
     list = job.record ? [...rest, { ...job.record, saving: true }] : rest;
   });
-  return list.filter((record) => record['날짜'] === date);
+  return list;
 }
+
+export const recordsOn = (date) => recordsInMonth(date.slice(0, 7)).filter((record) => record['날짜'] === date);
+
+export const recordsInYear = (year) => monthsOfYear(year).flatMap(recordsInMonth);
 
 /** 출결 한 건 저장. record.id가 없으면 새 기록이다. */
 export function saveRecord(record) {
@@ -63,7 +83,7 @@ export function removeRecord(record) {
 async function run(date, id, record, action, data) {
   const job = { month: date.slice(0, 7), id, record };
   pending.push(job);
-  listener();
+  notify();
   try {
     const saved = await callApi(action, data);
     saveCount += 1;
@@ -73,8 +93,19 @@ async function run(date, id, record, action, data) {
     }
   } finally {
     pending = pending.filter((other) => other !== job);
-    listener();
+    notify();
   }
+}
+
+/** 여러 기록을 '나이스 입력 완료'로 바꾼다. 서버가 저장한 뒤에 화면을 바꾼다. */
+export async function markDone(ids) {
+  await callApi('markNeis', { ids });
+  saveCount += 1;
+  const done = new Set(ids);
+  months.forEach((list, month) => {
+    months.set(month, list.map((record) => (done.has(record.id) ? { ...record, '나이스입력': 'Y' } : record)));
+  });
+  notify();
 }
 
 /** 로그인이 만료되면 받아 둔 자료를 지운다 */

@@ -15,6 +15,7 @@
   --color-text-sub: #5b6470;
   --color-border: #8a929c;
   --color-line: #dde1e6;
+  --color-weekend: #e9ebee;     /* 월별 표의 주말 칸 */
   --color-error: #b3261e;
   --color-toast: #2b2f36;
   --color-on-toast: #ffffff;
@@ -39,12 +40,14 @@
   --line-height: 1.6;
 
   /* 간격 */
+  --space-xs: 4px;
   --space-s: 8px;
   --space-m: 16px;
   --space-l: 24px;
 
   /* 모서리와 테두리 */
   --radius: 8px;
+  --radius-s: 4px;
   --border-width: 1px;
   --opacity-dim: 0.5;           /* 전출 학생, 누를 수 없는 버튼 */
   --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
@@ -57,6 +60,8 @@
   --student-button-height: 64px; /* 출결 화면의 이름 버튼 */
   --student-button-width: 140px; /* PC에서 이름 버튼의 최소 너비 */
   --check-size: 24px;
+  --day-width: 32px;            /* 월별 표의 날짜 칸 너비 */
+  --name-width: 112px;          /* 월별 표의 이름 칸 너비 */
   --list-width: 640px;
   --number-width: 28px;         /* 학생 번호 칸 너비 */
   --content-width: 1100px;
@@ -411,12 +416,85 @@ input:read-only {
 }
 
 /* 고른 버튼 */
-.choice[aria-pressed="true"] {
+.choice[aria-pressed="true"],
+.choice[aria-current="true"] {
   border-color: var(--state);
   background: var(--state);
   color: var(--on-state);
   font-weight: var(--font-weight-bold);
 }
+
+/* ───── 출결: 월별 보기 ───── */
+
+.month-title {
+  flex: 1;
+  align-self: center;
+  text-align: center;
+}
+
+.month-check { margin-top: var(--space-m); }
+
+.month-list-title { margin-top: var(--space-m); }
+
+.is-warning { color: var(--color-error); font-weight: var(--font-weight-bold); }
+
+/* 표만 옆으로 밀리고 화면 전체는 움직이지 않는다 */
+.table-scroll {
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.month-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+}
+
+.month-table th,
+.month-table td {
+  padding: var(--space-xs);
+  border-right: var(--border-width) solid var(--color-line);
+  border-bottom: var(--border-width) solid var(--color-line);
+  text-align: center;
+}
+
+.month-table thead th { font-weight: var(--font-weight-bold); }
+
+.month-table tbody th { font-weight: inherit; }
+
+.month-table .day-cell { min-width: var(--day-width); }
+
+.month-table .is-weekend { background: var(--color-weekend); }
+
+/* 이름 칸은 표를 옆으로 밀어도 왼쪽에 붙어 있다 */
+.month-table .name-cell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+  min-width: var(--name-width);
+  max-width: var(--name-width);
+  white-space: normal;
+  text-align: left;
+}
+
+.month-table .is-warning {
+  color: var(--color-error);
+  font-weight: var(--font-weight-bold);
+}
+
+.is-moved-row { color: var(--color-text-sub); }
+
+.mark {
+  display: block;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-s);
+  background: var(--state);
+  color: var(--on-state);
+}
+
+.mark + .mark { margin-top: var(--space-xs); }
 
 .check {
   display: flex;

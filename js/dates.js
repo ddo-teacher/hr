@@ -26,8 +26,37 @@ export function addDays(date, count) {
     .map((n) => String(n).padStart(2, '0')).join('-');
 }
 
+/** 몇 달 뒤(음수면 몇 달 전). 예: addMonths('2027-01', -1) → '2026-12' */
+export function addMonths(month, count) {
+  const [year, number] = month.split('-').map(Number);
+  const total = year * 12 + (number - 1) + count;
+  return Math.floor(total / 12) + '-' + String((total % 12) + 1).padStart(2, '0');
+}
+
+/** 그 달의 날수. 예: '2028-02' → 29 */
+export function daysInMonth(month) {
+  return Number(addDays(addMonths(month, 1) + '-01', -1).slice(8));
+}
+
+/** 날짜나 달이 속한 학년도. 1~2월은 지난해 학년도다. 예: '2027-02' → '2026' */
+export function schoolYearOf(date) {
+  const [year, month] = date.split('-').map(Number);
+  return String(month >= 3 ? year : year - 1);
+}
+
+/** 예: '2027-03' → '2027년 3월' */
+export function monthLabel(month) {
+  const [year, number] = month.split('-').map(Number);
+  return year + '년 ' + number + '월';
+}
+
+/** 요일 한 글자. 예: '화' */
+export function weekdayOf(date) {
+  return WEEKDAYS[toUtc(date).getUTCDay()];
+}
+
 /** 화면에 보여 줄 날짜. 예: '3월 2일(화)' */
 export function dateLabel(date) {
   const d = toUtc(date);
-  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + WEEKDAYS[d.getUTCDay()] + ')';
+  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + weekdayOf(date) + ')';
 }

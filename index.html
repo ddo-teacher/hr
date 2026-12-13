@@ -95,15 +95,58 @@
     <main class="app-main">
       <section id="tab-home" hidden><p class="empty">준비 중이에요.</p></section>
       <section id="tab-attendance" hidden>
-        <div class="date-bar">
-          <button type="button" id="button-prev-day" class="button" aria-label="이전 날">◀</button>
-          <input id="input-date" type="date" aria-label="날짜" required>
-          <button type="button" id="button-next-day" class="button" aria-label="다음 날">▶</button>
-          <button type="button" id="button-today" class="button" hidden>오늘</button>
+        <div class="toolbar">
+          <a id="link-day" href="#attendance" class="button choice is-plain">오늘</a>
+          <a id="link-month" href="#attendance/month" class="button choice is-plain">월별</a>
         </div>
-        <p id="attendance-summary" class="attendance-summary" role="status"></p>
-        <p id="attendance-empty" hidden>재학생이 없어요. <a href="#students/paste">명렬표를 먼저 등록해 주세요.</a></p>
-        <div id="attendance-students" class="student-buttons"></div>
+
+        <!-- 오늘 기록 -->
+        <div id="attendance-day" hidden>
+          <div class="date-bar">
+            <button type="button" id="button-prev-day" class="button" aria-label="이전 날">◀</button>
+            <input id="input-date" type="date" aria-label="날짜" required>
+            <button type="button" id="button-next-day" class="button" aria-label="다음 날">▶</button>
+            <button type="button" id="button-today" class="button" hidden>오늘</button>
+          </div>
+          <p id="attendance-summary" class="attendance-summary" role="status"></p>
+          <p id="attendance-empty" hidden>재학생이 없어요. <a href="#students/paste">명렬표를 먼저 등록해 주세요.</a></p>
+          <div id="attendance-students" class="student-buttons"></div>
+        </div>
+
+        <!-- 월별 보기 -->
+        <div id="attendance-month" hidden>
+          <div class="date-bar">
+            <button type="button" id="button-prev-month" class="button" aria-label="이전 달">◀</button>
+            <h2 id="month-title" class="month-title"></h2>
+            <button type="button" id="button-next-month" class="button" aria-label="다음 달">▶</button>
+            <button type="button" id="button-this-month" class="button" hidden>이번 달</button>
+          </div>
+          <div id="month-content" hidden>
+            <div class="toolbar month-check">
+              <a id="link-proof" href="#attendance/month/proof" class="button choice is-plain"></a>
+              <a id="link-neis" href="#attendance/month/neis" class="button choice is-plain"></a>
+              <button type="button" id="button-month-done" class="button button-primary">이 달 나이스 입력 완료</button>
+            </div>
+
+            <!-- 증빙 미제출·나이스 미입력 목록 -->
+            <div id="month-list" hidden>
+              <a href="#attendance/month" class="button">← 표</a>
+              <h3 id="month-list-title" class="month-list-title"></h3>
+              <p id="month-list-empty">해당하는 기록이 없어요.</p>
+              <ul id="month-list-rows" class="record-rows"></ul>
+            </div>
+
+            <!-- 학생 × 날짜 표 -->
+            <div id="month-table-box">
+              <p id="month-warning" class="is-warning" hidden></p>
+              <div class="table-scroll" tabindex="0" role="region" aria-labelledby="month-title">
+                <table id="month-table" class="month-table"></table>
+              </div>
+              <p class="help">회색 기호는 나이스에 이미 입력한 기록이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+              <p id="month-convert-help" class="help" hidden></p>
+            </div>
+          </div>
+        </div>
       </section>
       <section id="tab-notes" hidden><p class="empty">준비 중이에요.</p></section>
       <section id="tab-students" hidden>
@@ -177,7 +220,20 @@
         </div>
       </section>
       <section id="tab-more" hidden>
-        <p class="empty">준비 중이에요.</p>
+        <form id="form-settings" class="form" novalidate>
+          <h2>출결 설정</h2>
+          <label for="input-deadline">나이스 출결 마감일 (다음 달 며칠)</label>
+          <input id="input-deadline" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
+          <label for="input-warn-days">연간 결석이 며칠 이상이면 경고할까요? (비워 두면 경고 안 함)</label>
+          <input id="input-warn-days" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+          <label class="check"><input id="input-convert" type="checkbox"> 미인정 지각·조퇴·결과를 결석으로 환산하기</label>
+          <div id="field-convert-count" hidden>
+            <label for="input-convert-count">몇 회를 미인정 결석 1일로 볼까요?</label>
+            <input id="input-convert-count" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
+          </div>
+          <p class="form-error" role="alert" hidden></p>
+          <button type="submit" class="button button-primary">저장</button>
+        </form>
         <button type="button" id="button-logout" class="button">로그아웃</button>
       </section>
     </main>

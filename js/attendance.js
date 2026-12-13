@@ -1,5 +1,6 @@
 /**
- * '출결' 탭의 오늘 기록 화면: 학생 이름 버튼과, 이름을 누르면 올라오는 입력창
+ * '출결' 탭의 오늘 기록 화면(#attendance): 학생 이름 버튼과, 이름을 누르면 올라오는 입력창
+ * 월별 보기(#attendance/month)는 attendance-month.js에 있다.
  */
 
 import { $, showToast, onSubmit, make } from './ui.js';
@@ -10,8 +11,8 @@ import {
 } from './attendance-data.js';
 
 // 값은 gas/server.js의 ATTENDANCE_KINDS, ATTENDANCE_REASONS와 같아야 한다
-const KINDS = ['결석', '지각', '조퇴', '결과'];
-const REASONS = ['질병', '미인정', '기타', '출석인정'];
+export const KINDS = ['결석', '지각', '조퇴', '결과'];
+export const REASONS = ['질병', '미인정', '기타', '출석인정'];
 const PERIODS = [1, 2, 3, 4, 5, 6, 7];
 
 // 종류마다 css/style.css에서 색을 정해 둔 이름
@@ -21,11 +22,11 @@ let pickedDate = ''; // 고른 날짜. 빈 글자면 '오늘'이라서 자정이
 let students = null; // 재학생. 아직 받지 않았으면 null
 
 const currentDate = () => pickedDate || today();
-const isOpen = () => !$('screen-app').hidden && !$('tab-attendance').hidden;
+const isOpen = () => !$('screen-app').hidden && !$('tab-attendance').hidden && !$('attendance-day').hidden;
 
 // ───────────── 화면 보여 주기 ─────────────
 
-export async function showAttendance() {
+export async function showDay() {
   render();
   const month = currentDate().slice(0, 7);
   try {
@@ -42,6 +43,8 @@ export async function showAttendance() {
 }
 
 function render() {
+  // 입력창은 월별 보기에서도 열 수 있다
+  if ($('attendance-sheet').open) renderSheetRecords();
   if (!isOpen()) return;
   const date = currentDate();
   const ready = students !== null && hasMonth(date.slice(0, 7));
@@ -56,8 +59,6 @@ function render() {
   });
   $('attendance-students').replaceChildren(...buttons);
   $('attendance-summary').textContent = ready ? summarize(date, records) : '';
-
-  if ($('attendance-sheet').open) renderSheetRecords();
 }
 
 function makeStudentButton(student, records, ready) {
@@ -69,12 +70,12 @@ function makeStudentButton(student, records, ready) {
     button.classList.add(stateClass(mostSerious(records)));
     button.append(make('span', 'student-state', sortRecords(records).map(shortName).join(' · ')));
   }
-  button.addEventListener('click', () => openSheet(student));
+  button.addEventListener('click', () => openSheet(student, currentDate()));
   return button;
 }
 
 /** 출석인정은 종류와 상관없이 파랑, 나머지는 종류 색 */
-function stateClass(record) {
+export function stateClass(record) {
   return record['사유'] === '출석인정' ? 'is-approved' : KIND_CLASS[record['종류']];
 }
 
@@ -111,7 +112,7 @@ function summarize(date, records) {
 function changeDate(date) {
   pickedDate = date === today() ? '' : date;
   if (hasMonth(currentDate().slice(0, 7))) render();
-  else showAttendance();
+  else showDay();
 }
 
 $('button-prev-day').addEventListener('click', () => changeDate(addDays(currentDate(), -1)));
@@ -126,7 +127,7 @@ $('input-date').addEventListener('change', () => {
 
 // 다른 앱을 쓰다 돌아오면 새로 받는다. 입력 중일 때는 건드리지 않는다.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && isOpen() && !$('attendance-sheet').open) showAttendance();
+  if (!document.hidden && isOpen() && !$('attendance-sheet').open) showDay();
 });
 
 // ───────────── 입력창 ─────────────
@@ -135,9 +136,10 @@ let target = null; // 입력창을 연 학생
 let sheetDate = ''; // 입력창을 연 날짜. 열어 둔 채 자정이 지나도 바뀌지 않는다
 let input = null; // 지금 고른 값: {id, kind, reason, periods}
 
-function openSheet(student) {
+/** 한 학생의 하루 출결 입력창을 연다 */
+export function openSheet(student, date) {
   target = student;
-  sheetDate = currentDate();
+  sheetDate = date;
   $('sheet-title').textContent = student['번호'] + '번 ' + student['이름'] + ' · ' + dateLabel(sheetDate);
   startInput(null);
   renderSheetRecords();
@@ -146,18 +148,24 @@ function openSheet(student) {
 
 const closeSheet = () => $('attendance-sheet').close();
 
+/** 기록 한 건의 내용을 화면 조각들로 만든다 */
+export function describeRecord(record) {
+  const parts = [make('span', 'badge ' + stateClass(record), record['종류']),
+    ' ' + [record['사유'], record['교시'] && record['교시'] + '교시', record['메모']].filter(Boolean).join(' · ')];
+  if (record['증빙필요'] === 'Y') {
+    parts.push(make('div', 'help', record['증빙제출'] === 'Y' ? '증빙 제출함' : '증빙 미제출'));
+  }
+  if (record['나이스입력'] === 'Y') parts.push(make('span', 'badge is-neis-done', '나이스 입력 완료'));
+  return parts;
+}
+
 /** 이 학생의 그날 기록 목록 */
 function renderSheetRecords() {
   const records = sortRecords(recordsOn(sheetDate).filter((r) => r['학번'] === target['학번']));
   $('sheet-records').replaceChildren(...records.map((record) => {
     const row = make('li', 'record-row');
     const text = make('div', 'record-text');
-    text.append(make('span', 'badge ' + stateClass(record), record['종류']),
-      ' ' + [record['사유'], record['교시'] && record['교시'] + '교시', record['메모']].filter(Boolean).join(' · '));
-    if (record['증빙필요'] === 'Y') {
-      text.append(make('div', 'help', record['증빙제출'] === 'Y' ? '증빙 제출함' : '증빙 미제출'));
-    }
-    if (record['나이스입력'] === 'Y') text.append(make('span', 'badge is-neis-done', '나이스 입력 완료'));
+    text.append(...describeRecord(record));
     row.append(text);
 
     if (record.saving) {

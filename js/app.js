@@ -9,9 +9,11 @@
 import { $, showToast, onSubmit } from './ui.js';
 import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
-import { today } from './dates.js';
+import { today, schoolYearOf } from './dates.js';
 import { showStudents, clearStudents } from './students.js';
-import { showAttendance, clearAttendance } from './attendance.js';
+import { showDay, clearAttendance } from './attendance.js';
+import { showMonth, clearMonth } from './attendance-month.js';
+import { showSettings, useSettings } from './settings.js';
 
 // 웹 앱 주소 모양 (학교·회사 계정은 가운데에 a/macros/도메인/이 들어간다)
 const ADDRESS_PATTERN = /^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/;
@@ -44,8 +46,20 @@ function showTab() {
   });
   $('tab-title').textContent = TABS[current];
   window.scrollTo(0, 0);
-  if (current === 'attendance') showAttendance();
+  if (current === 'attendance') showAttendance(path);
   if (current === 'students') showStudents(path);
+  if (current === 'more') showSettings();
+}
+
+/** 출결 탭의 '오늘'과 '월별' 중 하나를 보여 준다 */
+function showAttendance([view, list]) {
+  const isMonth = view === 'month';
+  $('attendance-day').hidden = isMonth;
+  $('attendance-month').hidden = !isMonth;
+  $('link-day').setAttribute('aria-current', String(!isMonth));
+  $('link-month').setAttribute('aria-current', String(isMonth));
+  if (isMonth) showMonth(list);
+  else showDay();
 }
 
 // ───────────── 첫 실행과 로그인 ─────────────
@@ -111,12 +125,6 @@ $('button-change-address').addEventListener('click', () => {
 
 // ───────────── 학급 정보 ─────────────
 
-/** 오늘이 속한 학년도. 1~2월은 지난해 학년도다. */
-function currentSchoolYear() {
-  const [year, month] = today().split('-').map(Number);
-  return month >= 3 ? year : year - 1;
-}
-
 onSubmit('form-class', async () => {
   const settings = {
     '학년도': $('input-year').value.trim(),
@@ -138,7 +146,7 @@ onSubmit('form-class', async () => {
 async function openApp() {
   const settings = await callApi('getSettings');
   if (['학년도', '학년', '반', '담임명'].some((key) => !settings[key])) {
-    $('input-year').value = settings['학년도'] || currentSchoolYear();
+    $('input-year').value = settings['학년도'] || schoolYearOf(today());
     $('input-grade').value = settings['학년'];
     $('input-class').value = settings['반'];
     $('input-teacher').value = settings['담임명'];
@@ -149,6 +157,7 @@ async function openApp() {
 }
 
 function startApp(settings) {
+  useSettings(settings);
   $('class-name').textContent =
     settings['학년도'] + '학년도 ' + settings['학년'] + '학년 ' + settings['반'].replace(/반$/, '') + '반';
   // 시작할 때 이미 앱 화면을 보여 줬다면 다시 그리지 않는다 (같은 자료를 두 번 받지 않게)
@@ -168,6 +177,7 @@ $('button-logout').addEventListener('click', () => {
 window.addEventListener('login-required', () => {
   clearStudents();
   clearAttendance();
+  clearMonth();
   showScreen('login');
   showToast('로그인이 만료됐어요. 다시 로그인해 주세요.');
 });
