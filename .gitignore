@@ -31,3 +31,6 @@ desktop.ini
 .DS_Store
 ~$*
 *.tmp
+
+# 디자인 참고용 화면 캡처 (저장소에 올리지 않음)
+design/

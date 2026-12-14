@@ -77,6 +77,7 @@ const ACTIONS = {
   deleteNote: { run: deleteNote, write: true },
   markNeis: { run: markNeis, write: true },
   getDashboard: { run: getDashboard },
+  getCalendarMonth: { run: getCalendarMonth },
 };
 
 // ───────────── 2. 요청 받기 ─────────────
@@ -494,18 +495,25 @@ function markNeis(data) {
  * - noNote: 이번 달 누가기록이 하나도 없는 재학생의 학번
  */
 function getDashboard() {
+  return makeDashboard(recordsOf('출결'), recordsOf('누가기록'));
+}
+
+/** 탭의 기록 전체. 빈 줄과 시트 줄 번호는 뺀다. */
+function recordsOf(tabName) {
+  return readTable(tabName).rows.filter((row) => row.id).map(toRecord);
+}
+
+function makeDashboard(attendance, notes) {
   const today = nowText().slice(0, 10);
   const month = today.slice(0, 7);
   const students = listStudents();
-  const attendance = readTable('출결').rows.filter((row) => row.id).map(toRecord);
 
   const neisCounts = {};
   attendance.filter((r) => r['나이스입력'] !== 'Y').forEach((r) => {
     const key = r['날짜'].slice(0, 7);
     neisCounts[key] = (neisCounts[key] || 0) + 1;
   });
-  const noted = new Set(readTable('누가기록').rows
-    .filter((row) => row.id && row['날짜'].slice(0, 7) === month).map((row) => row['학번']));
+  const noted = new Set(notes.filter((r) => r['날짜'].slice(0, 7) === month).map((r) => r['학번']));
 
   return {
     today: today,
@@ -517,6 +525,24 @@ function getDashboard() {
     todayRecords: attendance.filter((r) => r['날짜'] === today),
     noNote: students.filter((s) => s['상태'] !== '전출' && !noted.has(s['학번'])).map((s) => s['학번']),
   };
+}
+
+/**
+ * 홈 달력에 필요한 자료를 한 번에 돌려준다. 읽기만 하고 아무것도 바꾸지 않는다.
+ * data: {from, to} — 달력에 보이는 첫날과 마지막 날 (지난달·다음 달 날짜도 몇 칸 보인다)
+ * 답: getDashboard의 자료 + attendance(그 기간의 출결) + notes(그 기간의 누가기록)
+ */
+function getCalendarMonth(data) {
+  const from = checkDate(data.from);
+  const to = checkDate(data.to);
+  const attendance = recordsOf('출결');
+  const notes = recordsOf('누가기록');
+  const inRange = (list) => list.filter((r) => r['날짜'] >= from && r['날짜'] <= to)
+    .sort((a, b) => compareText(a['날짜'], b['날짜']) || compareText(a['기록일시'], b['기록일시']));
+  return Object.assign(makeDashboard(attendance, notes), {
+    attendance: inRange(attendance),
+    notes: inRange(notes),
+  });
 }
 
 // ───────────── 10. 기록 저장·삭제 공통 ─────────────

@@ -26,9 +26,9 @@ const isOpen = () => !$('screen-app').hidden && !$('tab-attendance').hidden && !
 
 // ───────────── 화면 보여 주기 ─────────────
 
-/** resetDate가 참이면 전에 보던 날짜 대신 오늘을 보여 준다 */
-export async function showDay(resetDate = false) {
-  if (resetDate) pickedDate = '';
+/** date를 주면 그 날짜를, 안 주면 전에 보던 날짜를 보여 준다 */
+export async function showDay(date = '') {
+  if (date) pickedDate = date === today() ? '' : date;
   render();
   const month = currentDate().slice(0, 7);
   try {
@@ -106,7 +106,7 @@ function summarize(date, records) {
 }
 
 /** 종류별 건수. 예: '결석 1 · 지각 2'. 출석인정은 따로 세고, 기록이 없으면 빈 글자다. */
-export function countText(records) {
+function countText(records) {
   const approved = records.filter((record) => record['사유'] === '출석인정').length;
   const parts = KINDS.map((kind) => [kind,
     records.filter((record) => record['종류'] === kind && record['사유'] !== '출석인정').length]);
@@ -125,6 +125,7 @@ function changeDate(date) {
 $('button-prev-day').addEventListener('click', () => changeDate(addDays(currentDate(), -1)));
 $('button-next-day').addEventListener('click', () => changeDate(addDays(currentDate(), 1)));
 $('button-today').addEventListener('click', () => changeDate(today()));
+$('button-query-day').addEventListener('click', () => showDay()); // 서버에서 새로 받는다
 $('input-date').addEventListener('change', () => {
   const date = $('input-date').value;
   if (isUsableDate(date)) changeDate(date);
@@ -156,7 +157,7 @@ export function openSheet(student, date) {
 const closeSheet = () => $('attendance-sheet').close();
 
 /** 기록 한 건의 내용을 화면 조각들로 만든다 */
-export function describeRecord(record) {
+function describeRecord(record) {
   const parts = [make('span', 'badge ' + stateClass(record), record['종류']),
     ' ' + [record['사유'], record['교시'] && record['교시'] + '교시', record['메모']].filter(Boolean).join(' · ')];
   if (record['증빙필요'] === 'Y') {
@@ -164,6 +165,16 @@ export function describeRecord(record) {
   }
   if (record['나이스입력'] === 'Y') parts.push(make('span', 'badge is-neis-done', '나이스 입력 완료'));
   return parts;
+}
+
+/** 기록 한 건을 표의 '구분'과 '내용' 칸으로 만든다 */
+export function attendanceCells(record) {
+  const [badge, ...rest] = describeRecord(record);
+  const kind = make('td', 'col-kind');
+  const text = make('td', 'col-text');
+  kind.append(badge);
+  text.append(...rest);
+  return [kind, text];
 }
 
 /** 이 학생의 그날 기록 목록 */

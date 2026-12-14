@@ -24,6 +24,9 @@ function toUtc(date) {
  */
 export const isUsableDate = (date) => /^20\d{2}-\d{2}-\d{2}$/.test(date);
 
+/** 실제로 있는 날짜인지까지 확인한다. 주소에 적힌 날짜처럼 믿을 수 없는 값에 쓴다. */
+export const isRealDate = (date) => isUsableDate(date) && addDays(date, 0) === date;
+
 /** 며칠 뒤(음수면 며칠 전)의 날짜. 예: addDays('2027-03-01', -1) → '2027-02-28' */
 export function addDays(date, count) {
   const d = toUtc(date);

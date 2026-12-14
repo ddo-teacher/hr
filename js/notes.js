@@ -2,7 +2,7 @@
  * 누가기록: 어디서든 쓰는 '+ 기록' 입력창과 '기록' 탭
  */
 
-import { $, showToast, onSubmit, make, makeChoices, markPicked } from './ui.js';
+import { $, showToast, onSubmit, make, makeChoices, markPicked, fillRows } from './ui.js';
 import { today, dateLabel, isUsableDate } from './dates.js';
 import { getStudents, getActiveStudents } from './students.js';
 import {
@@ -13,7 +13,7 @@ import {
 export const NOTE_TAGS = ['칭찬', '지도', '상담', '특이사항', '수상·활동'];
 const STAR_TAGS = ['칭찬', '수상·활동']; // 행특 후보 별표가 저절로 켜지는 태그
 
-// ───────────── '기록' 탭 ─────────────
+// ───────────── '누가기록' 탭 ─────────────
 
 let students = null; // 전출 학생을 포함한 명렬표
 
@@ -57,9 +57,9 @@ function render() {
     && (!tag || note['태그'] === tag)
     && includesText([note['내용'], nameOf(note['학번'])], $('filter-text').value));
   const filtered = Boolean(studentId || tag || $('filter-text').value.trim());
-  $('notes-summary').textContent = found.length > 0 ? '기록 ' + found.length + '건'
-    : (filtered ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. 아래의 + 기록 버튼으로 써 보세요.');
-  $('notes-rows').replaceChildren(...found.map((note) => makeNoteRow(note, nameOf(note['학번']))));
+  $('notes-summary').textContent = '기록 ' + found.length + '건';
+  fillRows('notes-rows', found.map((note) => makeNoteRow(note, nameOf(note['학번']))),
+    filtered ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. + 기록 버튼으로 써 보세요.');
 }
 
 function nameOf(id) {
@@ -73,24 +73,34 @@ export function includesText(texts, search) {
   return texts.some((text) => text.toLowerCase().includes(word));
 }
 
-/** 누가기록 한 건을 목록의 한 줄로 만든다. name은 학생 화면처럼 필요 없는 곳에서는 비운다. */
-export function makeNoteRow(note, name = '') {
-  const row = make('li', 'record-row');
-  const text = make('div', 'record-text');
-  text.append(make('div', '', [dateLabel(note['날짜']), name].filter(Boolean).join(' · ')),
-    make('span', 'badge is-plain', note['태그']));
-  if (note['행특후보'] === 'Y') text.append(make('span', 'star', ' ★ 행특 후보'));
+/** 누가기록 한 건을 표의 '태그'와 '내용' 칸으로 만든다 */
+export function noteCells(note) {
+  const tag = make('td', 'col-kind');
+  tag.append(make('span', 'badge is-note', note['태그']));
+  const text = make('td', 'col-text');
+  if (note['행특후보'] === 'Y') text.append(make('div', 'star', '★ 행특 후보'));
   text.append(make('div', 'note-text', note['내용']));
+  return [tag, text];
+}
+
+/** 누가기록 한 건을 표의 한 줄로 만든다. name은 학생 화면처럼 학생 칸이 없는 표에서는 비운다. */
+export function makeNoteRow(note, name = '') {
+  const row = make('tr');
+  const action = make('td', 'col-action');
   const edit = make('button', 'button', '수정');
   edit.type = 'button';
   edit.addEventListener('click', () => editNote(note));
-  row.append(text, edit);
+  action.append(edit);
+  row.append(make('td', 'col-date', dateLabel(note['날짜'])));
+  if (name) row.append(make('td', 'col-student', name));
+  row.append(...noteCells(note), action);
   return row;
 }
 
 $('filter-tag').append(...NOTE_TAGS.map((tag) => makeOption(tag, tag)));
 ['filter-student', 'filter-tag'].forEach((id) => $(id).addEventListener('change', render));
 $('filter-text').addEventListener('input', render);
+$('button-query-notes').addEventListener('click', showNotes); // 서버에서 새로 받는다
 onNotesChange(render);
 
 // ───────────── 입력창 ─────────────

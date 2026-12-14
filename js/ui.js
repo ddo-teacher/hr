@@ -13,6 +13,33 @@ export function make(tag, className = '', text = '') {
   return element;
 }
 
+/** index.html에 그려 둔 선 아이콘을 꺼내 쓴다. 예: makeIcon('search') */
+export function makeIcon(name) {
+  const svgTag = (tag) => document.createElementNS('http://www.w3.org/2000/svg', tag);
+  const icon = svgTag('svg');
+  icon.setAttribute('class', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = svgTag('use');
+  use.setAttribute('href', '#icon-' + name);
+  icon.append(use);
+  return icon;
+}
+
+/** 표의 본문(tbody)을 채운다. 줄이 하나도 없으면 돋보기 그림과 안내를 보여 준다. */
+export function fillRows(bodyId, rows, emptyText = '조회된 데이터가 없습니다.') {
+  const body = $(bodyId);
+  if (rows.length > 0) {
+    body.replaceChildren(...rows);
+    return;
+  }
+  const row = make('tr', 'empty-row');
+  const cell = make('td');
+  cell.colSpan = body.closest('table').querySelectorAll('thead th').length;
+  cell.append(makeIcon('search'), make('p', '', emptyText));
+  row.append(cell);
+  body.replaceChildren(row);
+}
+
 // ───── 짧은 알림 ─────
 
 let toastTimer;

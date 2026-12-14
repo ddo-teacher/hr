@@ -2,10 +2,10 @@
  * 학생 상세 화면: 올해 출결 합계와, 출결·누가기록을 날짜순으로 섞은 타임라인
  */
 
-import { $, showToast, make } from './ui.js';
+import { $, showToast, make, fillRows } from './ui.js';
 import { today, dateLabel, schoolYearOf } from './dates.js';
 import { onAttendanceChange, loadYear, hasYear, recordsInYear } from './attendance-data.js';
-import { KINDS, REASONS, describeRecord, openSheet } from './attendance.js';
+import { KINDS, REASONS, attendanceCells, openSheet } from './attendance.js';
 import { total } from './attendance-month.js';
 import { onNotesChange, getNotes, loadNotes } from './notes-data.js';
 import { NOTE_TAGS, makeNoteRow, makeOption, includesText } from './notes.js';
@@ -48,17 +48,15 @@ function render() {
       .map((note) => ({ date: note['날짜'], make: () => makeNoteRow(note) })),
   ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)); // 최신순
 
-  $('timeline-empty').hidden = items.length > 0;
-  $('timeline-empty').textContent = attendance.length + notes.length === 0
-    ? '아직 기록이 없어요.' : '조건에 맞는 기록이 없어요.';
-  $('timeline-rows').replaceChildren(...items.map((item) => item.make()));
+  fillRows('timeline-rows', items.map((item) => item.make()),
+    attendance.length + notes.length === 0 ? '아직 기록이 없어요.' : '조건에 맞는 기록이 없어요.');
 }
 
 /** 종류 4 × 사유 4 합계표. 결과는 '2(5)'처럼 교시 수를 함께 적는다. */
 function renderTotals(year, records) {
   $('detail-totals-title').textContent = year + '학년도 출결 합계';
   const head = make('tr');
-  head.append(make('th'), ...REASONS.map((reason) => make('th', '', reason)));
+  head.append(make('th', '', '구분'), ...REASONS.map((reason) => make('th', '', reason)));
   const rows = KINDS.map((kind) => {
     const row = make('tr');
     row.append(make('th', '', kind), ...REASONS.map((reason) => make('td', '', total(records, kind, reason) || '0')));
@@ -68,13 +66,13 @@ function renderTotals(year, records) {
 }
 
 function makeAttendanceRow(record) {
-  const row = make('li', 'record-row');
-  const text = make('div', 'record-text');
-  text.append(make('div', '', dateLabel(record['날짜'])), ...describeRecord(record));
+  const row = make('tr');
+  const action = make('td', 'col-action');
   const open = make('button', 'button', '열기');
   open.type = 'button';
   open.addEventListener('click', () => openSheet(student, record['날짜']));
-  row.append(text, open);
+  action.append(open);
+  row.append(make('td', 'col-date', dateLabel(record['날짜'])), ...attendanceCells(record), action);
   return row;
 }
 

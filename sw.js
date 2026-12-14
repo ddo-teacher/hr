@@ -6,7 +6,8 @@
  * - Apps Script 요청과 응답(학생 정보)은 건드리지도, 저장하지도 않는다.
  */
 
-const CACHE = 'homeroomnote-v1';
+// 디자인을 크게 바꾸면 번호를 올린다. 설치된 앱에 남은 옛 파일이 지워진다.
+const CACHE = 'homeroomnote-v2';
 
 // 새 화면 파일을 만들면 여기에도 추가한다
 const FILES = [
@@ -24,6 +25,7 @@ const FILES = [
   'js/notes-data.js',
   'js/notes.js',
   'js/settings.js',
+  'js/side-menu.js',
   'js/storage.js',
   'js/students.js',
   'js/timeline.js',

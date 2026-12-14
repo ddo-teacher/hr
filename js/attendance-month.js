@@ -8,14 +8,15 @@
  *   목록 뒤에 /2027-03처럼 달을 붙이면 그 달을 연다 (홈 화면에서 쓴다)
  */
 
-import { $, showToast, make } from './ui.js';
+import { $, showToast, make, fillRows } from './ui.js';
 import { today, addMonths, monthLabel, dateLabel, daysInMonth, weekdayOf, schoolYearOf } from './dates.js';
 import { getStudents } from './students.js';
+import { makeOption } from './notes.js';
 import { attendanceSettings, onSettingsChange } from './settings.js';
 import {
   onAttendanceChange, loadYear, hasYear, recordsInMonth, recordsInYear, markDone,
 } from './attendance-data.js';
-import { KINDS, REASONS, stateClass, describeRecord, openSheet, confirmRemove } from './attendance.js';
+import { KINDS, REASONS, stateClass, attendanceCells, openSheet, confirmRemove } from './attendance.js';
 
 // 표에 적는 사유의 첫 글자. 예: 질병 결석 → '질결'
 const REASON_LETTER = { '질병': '질', '미인정': '미', '기타': '기', '출석인정': '인' };
@@ -52,6 +53,7 @@ function render() {
   if ($('screen-app').hidden || $('tab-attendance').hidden || $('attendance-month').hidden) return;
   const month = currentMonth();
   $('month-title').textContent = monthLabel(month);
+  renderQuery(month);
   $('button-this-month').hidden = month === today().slice(0, 7);
 
   const ready = students !== null && hasYear(schoolYearOf(month));
@@ -126,13 +128,12 @@ function renderList(records, rows) {
   const list = LISTS[shownList];
   const found = records.filter(list.test).sort((a, b) => (a['날짜'] < b['날짜'] ? -1 : a['날짜'] > b['날짜'] ? 1 : 0));
   $('month-list-title').textContent = list.title;
-  $('month-list-empty').hidden = found.length > 0;
-  $('month-list-rows').replaceChildren(...found.map((record) => {
+  fillRows('month-list-rows', found.map((record) => {
     const row = rows.find((r) => r.id === record['학번']);
-    const item = make('li', 'record-row');
-    const text = make('div', 'record-text');
-    text.append(make('div', '', dateLabel(record['날짜']) + ' · ' + row.name), ...describeRecord(record));
-    item.append(text);
+    const item = make('tr');
+    const action = make('td', 'col-action');
+    item.append(make('td', 'col-date', dateLabel(record['날짜'])), make('td', 'col-student', row.name),
+      ...attendanceCells(record), action);
     // 명렬표에서 지운 학생의 기록은 고칠 수 없으므로 삭제만 할 수 있다
     const button = make('button', row.student ? 'button' : 'button button-danger', row.student ? '열기' : '삭제');
     button.type = 'button';
@@ -141,7 +142,7 @@ function renderList(records, rows) {
       if (row.student) openSheet(row.student, record['날짜']);
       else confirmRemove(record, row.name);
     });
-    item.append(button);
+    action.append(button);
     return item;
   }));
 }
@@ -196,7 +197,7 @@ function renderTable(month, records, rows) {
   $('month-warning').hidden = warned.length === 0;
   $('month-warning').textContent = '연간 결석 ' + warnDays + '일 이상: ' + warned.join(', ');
   $('month-convert-help').hidden = !convert;
-  $('month-convert-help').textContent = '환산 결석: 미인정 지각·조퇴·결과 ' + convertCount
+  $('month-convert-help').textContent = '※ 환산 결석: 미인정 지각·조퇴·결과 ' + convertCount
     + '회를 미인정 결석 1일로 계산한 값이에요. 결석 합계에는 더하지 않았어요.';
 }
 
@@ -259,6 +260,31 @@ function absentDays(records) {
 }
 
 // ───────────── 달 바꾸기 ─────────────
+
+/** 조회 조건의 학년도와 월을 보고 있는 달에 맞춘다 */
+function renderQuery(month) {
+  const year = Number(schoolYearOf(month));
+  const now = Number(schoolYearOf(today()));
+  const from = Math.min(year, now - 2);
+  const to = Math.max(year, now + 1);
+  $('select-year').replaceChildren(...Array.from({ length: to - from + 1 },
+    (_, i) => makeOption(String(from + i), String(from + i))));
+  $('select-year').value = String(year);
+  $('select-month').value = month.slice(5);
+}
+
+/** 고른 학년도와 월로 바꾼다. 1~2월은 다음 해의 달이다. */
+function pickMonth() {
+  const number = $('select-month').value;
+  const year = Number($('select-year').value) + (Number(number) < 3 ? 1 : 0);
+  changeMonth(year + '-' + number);
+}
+
+$('select-month').append(...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2]
+  .map((n) => makeOption(String(n).padStart(2, '0'), n + '월')));
+$('select-year').addEventListener('change', pickMonth);
+$('select-month').addEventListener('change', pickMonth);
+$('button-query-month').addEventListener('click', () => showMonth(shownList)); // 서버에서 새로 받는다
 
 function changeMonth(month) {
   pickedMonth = month === today().slice(0, 7) ? '' : month;

@@ -7,37 +7,68 @@
    ════════════════════════════════════════════════════════ */
 :root {
   /* 기본 색 */
-  --color-primary: #2f5d8a;
+  --color-primary: #3772ff;        /* 상단 바, 주 버튼, 선택 표시 */
+  --color-primary-dark: #1644d8;   /* 눌렀을 때, 파란 글씨 */
   --color-on-primary: #ffffff;
-  --color-background: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-text-sub: #5b6470;
-  --color-border: #8a929c;
-  --color-line: #dde1e6;
-  --color-weekend: #e9ebee;     /* 월별 표의 주말 칸 */
-  --color-error: #b3261e;
+  --color-tint: #eff3fb;           /* 선택한 행, 마우스를 올린 행 */
+  --color-background: #ffffff;     /* 페이지 배경 */
+  --color-surface: #ffffff;        /* 버튼, 입력칸, 대화상자 */
+  --color-area: #f2f4f8;           /* 조회 조건 박스, 주말과 다른 달 칸 */
+  --color-head: #eef0f5;           /* 표 머리 */
+  --color-secondary: #737d8f;      /* 보조 버튼(저장·취소) */
+  --color-secondary-dark: #5c6576;
+  --color-handle: #263574;         /* 왼쪽 메뉴 접기 손잡이 */
+  --color-text: #222222;
+  --color-text-sub: #666666;
+  --color-text-off: #999999;       /* 누를 수 없는 것, 전출 학생 */
+  --color-border: #b9c0cc;         /* 버튼과 입력칸 테두리 */
+  --color-line: #dde2ea;           /* 표와 영역을 나누는 선 */
+  --color-frame: #6d7074;          /* 상단 메뉴와 왼쪽 메뉴의 바깥 선 */
+  --color-error: #c8283c;          /* 오류, 필수 표시, 마감 */
+  --color-sunday: #c8283c;
+  --color-saturday: #3772ff;
+  --color-picked: #fbf8e1;         /* 달력에서 고른 날 */
   --color-toast: #2b2f36;
   --color-on-toast: #ffffff;
-
-  /* 출결 상태 색 (기능이므로 뜻을 바꾸지 않는다) */
-  --color-absent: #d32f2f;      /* 결석: 빨강 */
-  --color-late: #ef6c00;        /* 지각: 주황 */
-  --color-early: #fbc02d;       /* 조퇴: 노랑 */
-  --color-skip: #7b1fa2;        /* 결과: 보라 */
-  --color-approved: #1976d2;    /* 출석인정: 파랑 */
-  --color-neis-done: #9e9e9e;   /* 나이스 입력 완료: 회색 */
-
-  --color-on-state: #ffffff;        /* 빨강·보라·파랑 위의 글자 */
-  --color-on-state-light: #1f2328;  /* 주황·노랑·회색 위의 글자 */
   --color-backdrop: rgba(0, 0, 0, 0.4); /* 입력창 뒤의 어두운 배경 */
 
-  /* 글꼴 (기기에 있는 글꼴만 쓴다) */
-  --font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --font-size: 16px;
+  /* 출결 상태 색 (기능이므로 뜻을 바꾸지 않는다)
+     기본: 칠하는 색 / -text: 흰 바탕 위의 글자 / -soft: 연한 배경 */
+  --color-absent: #cf4141;         /* 결석: 빨강 */
+  --color-absent-text: #c03535;
+  --color-absent-soft: #fcf0f0;
+  --color-late: #ee9148;           /* 지각: 주황 */
+  --color-late-text: #b4570f;
+  --color-late-soft: #fef4ea;
+  --color-early: #efc94c;          /* 조퇴: 노랑 */
+  --color-early-text: #8a6800;
+  --color-early-soft: #fdf8e4;
+  --color-skip: #8159b5;           /* 결과: 보라 */
+  --color-skip-text: #7248a8;
+  --color-skip-soft: #f5f0fa;
+  --color-approved: #3a77c2;       /* 출석인정: 파랑 */
+  --color-approved-text: #2c66ad;
+  --color-approved-soft: #edf4fb;
+  --color-neis-done: #c3c8d1;      /* 나이스 입력 완료: 회색 */
+  --color-note: #3b8a6b;           /* 누가기록: 초록 (출결 색과 겹치지 않게) */
+  --color-note-text: #2d7358;
+  --color-note-soft: #eef7f3;
+
+  --color-on-state: #ffffff;       /* 빨강·보라·파랑·초록 위의 글자 */
+  --color-on-state-light: #222222; /* 주황·노랑·회색 위의 글자 */
+
+  /* 글꼴 */
+  --font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-size: 15px;
+  --font-size-input: 16px;         /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+  --font-size-table: 14px;
+  --font-size-small: 12px;         /* 안내 문구 */
+  --font-size-section: 17px;
   --font-size-title: 20px;
+  --font-size-menu: 13px;          /* 폰 아래쪽 탭, PC 큰 메뉴 */
+  --font-weight-medium: 500;
   --font-weight-bold: 700;
-  --line-height: 1.6;
+  --line-height: 1.5;
 
   /* 간격 */
   --space-xs: 4px;
@@ -46,26 +77,70 @@
   --space-l: 24px;
 
   /* 모서리와 테두리 */
-  --radius: 8px;
-  --radius-s: 4px;
+  --radius: 3px;
+  --radius-dot: 50%;
   --border-width: 1px;
-  --opacity-dim: 0.5;           /* 전출 학생, 누를 수 없는 버튼 */
-  --shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --border-width-strong: 2px;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 
   /* 크기 */
-  --touch-size: 44px;           /* 버튼 최소 크기 */
-  --menu-height: 56px;          /* 폰 아래쪽 메뉴 높이 */
-  --menu-width: 180px;          /* PC 왼쪽 메뉴 너비 */
+  --control-height: 44px;          /* 버튼과 입력칸. 폰은 손가락 크기, PC는 아래에서 줄인다 */
+  --control-padding: 12px;
+  --icon-size: 16px;
+  --icon-size-large: 44px;         /* 빈 표의 돋보기 */
+  --icon-stroke: 1.8;
+  --bar-height: 44px;              /* 위쪽 파란 줄 */
+  --menu-height: 56px;             /* 폰 아래쪽 탭, PC 큰 메뉴 */
+  --rail-width: 52px;              /* 왼쪽 아이콘 줄 */
+  --rail-icon: 44px;
+  --rail-icon-inner: 24px;
+  --panel-width: 228px;            /* 왼쪽 메뉴 패널 */
+  --panel-row: 32px;
+  --handle-width: 15px;
+  --handle-height: 46px;
+  --menu-start: 216px;             /* PC 큰 메뉴의 첫 글자 자리 */
+  --page-padding: 16px;
+  --row-height: 44px;              /* 표의 행 */
+  --marker-width: 3px;             /* 제목 왼쪽의 파란 막대 */
+  --marker-height: 14px;
   --form-width: 420px;
-  --student-button-height: 64px; /* 출결 화면의 이름 버튼 */
-  --student-button-width: 140px; /* PC에서 이름 버튼의 최소 너비 */
-  --check-size: 24px;
-  --floating-space: 80px;       /* '+ 기록' 버튼이 차지하는 아래쪽 자리 */
-  --day-width: 32px;            /* 월별 표의 날짜 칸 너비 */
-  --name-width: 112px;          /* 월별 표의 이름 칸 너비 */
   --list-width: 640px;
-  --number-width: 28px;         /* 학생 번호 칸 너비 */
-  --content-width: 1100px;
+  --query-width: 120px;            /* 조회 조건의 선택상자 */
+  --student-button-height: 64px;   /* 출결 화면의 이름 버튼 */
+  --student-button-width: 140px;
+  --state-band: 4px;               /* 이름 버튼 왼쪽의 상태 색 띠 */
+  --check-size: 20px;
+  --floating-space: 80px;          /* '+ 기록' 버튼이 차지하는 아래쪽 자리 */
+  --calendar-cell: 54px;           /* 홈 달력 한 칸의 높이 */
+  --dot-size: 6px;
+  --day-width: 32px;               /* 월별 표의 날짜 칸 */
+  --name-width: 112px;             /* 월별 표의 이름 칸 */
+  --col-order: 44px;
+  --col-date: 108px;               /* 예: 12월 11일(금) */
+  --col-date-short: 88px;          /* 예: 2026-12-11 */
+  --col-student: 100px;
+  --col-kind: 84px;
+  --col-action: 76px;
+  --empty-padding: 40px;
+}
+
+/* PC(폭 900px 이상)에서 달라지는 값 */
+@media (min-width: 900px) {
+  :root {
+    --font-size: 14px;
+    --font-size-input: 14px;
+    --font-size-table: 13px;
+    --font-size-menu: 16px;
+    --control-height: 30px;
+    --icon-stroke: 1.6;
+    --bar-height: 36px;
+    --menu-height: 44px;
+    --page-padding: 24px;
+    --row-height: 36px;
+    --check-size: 16px;
+    --calendar-cell: 110px;
+    --student-button-height: 56px;
+  }
 }
 
 /* ───── 공통 ───── */
@@ -90,7 +165,82 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-bold);
+}
+
+p { margin: var(--space-s) 0; }
+
+a { color: var(--color-primary-dark); }
+
+/* 키보드로 고른 것이 보이게 한다 */
+:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-primary-dark);
+  outline-offset: var(--border-width);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 아이콘 그림을 모아 둔 곳은 화면에 보이지 않는다 */
+.icon-store {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* ───── 제목 ───── */
+
+.page-title,
+.screen h1 { font-size: var(--font-size-title); }
+
+.page-title,
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* 제목 왼쪽의 파란 막대 */
+.page-title::before,
+.section-title::before {
+  content: "";
+  flex: none;
+  width: var(--marker-width);
+  height: var(--marker-height);
+  background: var(--color-primary);
+}
+
+/* 폰에서는 아래쪽 탭으로 어느 화면인지 알 수 있으므로, 화면 읽기 프로그램만 읽게 숨긴다 */
+.page-title {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section-title { margin: var(--space-m) 0 var(--space-s); }
+
+/* 제목과 버튼이 한 줄에 있는 자리 */
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+  margin: var(--space-m) 0 var(--space-s);
+}
+
+.section-bar > :first-child {
+  flex: 1;
+  margin: 0;
 }
 
 /* ───── 버튼과 입력칸 ───── */
@@ -99,8 +249,8 @@ h3 {
 input,
 select,
 textarea {
-  min-height: var(--touch-size);
-  padding: var(--space-s) var(--space-m);
+  min-height: var(--control-height);
+  padding: var(--space-xs) var(--control-padding);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -108,20 +258,16 @@ textarea {
   font: inherit;
 }
 
-.button { cursor: pointer; }
-
-/* 버튼 모양의 링크 */
-a.button {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
   text-decoration: none;
+  cursor: pointer;
 }
 
-.button-danger {
-  border-color: var(--color-error);
-  color: var(--color-error);
-}
+.button:hover { background: var(--color-tint); }
 
 .button-primary {
   border-color: var(--color-primary);
@@ -129,20 +275,80 @@ a.button {
   color: var(--color-on-primary);
 }
 
-.button:disabled { opacity: var(--opacity-dim); cursor: default; }
+.button-primary:hover,
+.button-primary:active {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+}
+
+.button-secondary {
+  border-color: var(--color-secondary);
+  background: var(--color-secondary);
+  color: var(--color-on-primary);
+}
+
+.button-secondary:hover,
+.button-secondary:active {
+  border-color: var(--color-secondary-dark);
+  background: var(--color-secondary-dark);
+}
+
+.button-danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.button:disabled {
+  border-color: var(--color-line);
+  background: var(--color-area);
+  color: var(--color-text-off);
+  cursor: default;
+}
+
+/* 아이콘만 있는 정사각형 버튼 */
+.button-icon {
+  width: var(--control-height);
+  padding: 0;
+}
 
 input,
 select,
 textarea {
   width: 100%;
   min-width: 0; /* 아이폰에서 날짜 칸이 화면 밖으로 나가지 않게 한다 */
+  font-size: var(--font-size-input);
 }
+
+select { padding-right: var(--space-xs); }
 
 textarea { resize: vertical; }
 
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-primary);
+  outline: var(--border-width) solid var(--color-primary);
+  outline-offset: 0;
+}
+
 input:read-only {
-  background: var(--color-background);
+  background: var(--color-area);
   color: var(--color-text-sub);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--control-height);
+}
+
+.check input {
+  flex: none;
+  width: var(--check-size);
+  min-height: var(--check-size);
+  margin: 0;
+  accent-color: var(--color-primary);
 }
 
 /* ───── 시작·로그인 화면 ───── */
@@ -150,7 +356,12 @@ input:read-only {
 .screen {
   max-width: var(--form-width);
   margin: 0 auto;
-  padding: var(--space-l) var(--space-m);
+  padding: var(--space-l) var(--page-padding);
+}
+
+.screen h1 {
+  padding-bottom: var(--space-s);
+  border-bottom: var(--border-width-strong) solid var(--color-primary);
 }
 
 .form {
@@ -167,148 +378,53 @@ input:read-only {
   color: var(--color-error);
 }
 
-/* ───── 앱 화면: 폰 ───── */
+/* ───── 앱의 틀: 폰 ───── */
 
+/* 위쪽 파란 줄 */
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-m);
-  padding: var(--space-s) var(--space-m);
-  border-bottom: var(--border-width) solid var(--color-line);
-  background: var(--color-surface);
+  gap: var(--space-s);
+  height: var(--bar-height);
+  padding: 0 var(--page-padding);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-#class-name { color: var(--color-text-sub); }
+.app-name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 파란 줄 위의 흰 테두리 버튼. 폰에서는 '설정' 탭에 있으므로 숨긴다 */
+.button-bar {
+  display: none;
+  border-color: var(--color-on-primary);
+  background: transparent;
+  color: var(--color-on-primary);
+}
+
+.button-bar:hover { background: var(--color-primary-dark); }
+
+.side { display: none; }
 
 .app-main {
-  max-width: var(--content-width);
-  padding: var(--space-m);
-  /* 아래쪽 메뉴와 '+ 기록' 버튼에 내용이 가려지지 않게 비워 둔다 */
+  min-width: 0;
+  padding: var(--page-padding);
+  /* 아래쪽 탭과 '+ 기록' 버튼에 내용이 가려지지 않게 비워 둔다 */
   padding-bottom: calc(var(--menu-height) + var(--floating-space) + env(safe-area-inset-bottom));
 }
 
-.empty,
-.help { color: var(--color-text-sub); }
-
-.help { margin: 0; }
-
 .app-main .form { max-width: var(--form-width); }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
-  margin-bottom: var(--space-m);
-}
-
-/* ───── 홈: 처리할 일 카드 ───── */
-
-.cards {
-  display: grid;
-  gap: var(--space-m);
-  align-items: start;
-}
-
-.card {
-  min-width: 0;
-  padding: var(--space-m);
-  border: var(--border-width) solid var(--color-line);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.card p { margin: var(--space-s) 0; }
-
-.card .toolbar { margin: var(--space-s) 0 0; }
-
-.card .record-row:last-child { border-bottom: 0; }
-
-.card .record-row .check { flex: none; }
-
-.card-number {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-bold);
-}
-
-/* 처리할 것이 없는 카드는 작게 */
-.card.is-done {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-s);
-  padding: var(--space-s) var(--space-m);
-  color: var(--color-text-sub);
-}
-
-.card.is-done h2 { font-size: var(--font-size); }
-
-/* ───── 표 ───── */
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  overflow-wrap: break-word; /* 학번 같은 숫자가 칸 안에서 두 줄로 잘리지 않게 한다 */
-  background: var(--color-surface);
-}
-
-.table th,
-.table td {
-  padding: var(--space-s);
-  border: var(--border-width) solid var(--color-line);
-  text-align: left;
-}
-
-.table .is-error td { color: var(--color-error); }
-
-/* ───── 학생 목록 ───── */
-
-.student-rows {
-  max-width: var(--list-width);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: var(--border-width) solid var(--color-line);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.student-rows:empty { display: none; }
-
-.student-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  padding: var(--space-s) var(--space-m);
-}
-
-.student-row + .student-row { border-top: var(--border-width) solid var(--color-line); }
-
-.student-number {
-  flex: none;
-  width: var(--number-width);
-  color: var(--color-text-sub);
-}
-
-/* 이름은 넓게 눌리도록 남는 자리를 모두 쓰고, 적어도 다섯 글자 너비는 지킨다 */
-.student-name {
-  flex: 1 0 5em;
-  display: flex;
-  align-items: center;
-  min-height: var(--touch-size);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
-}
-
-.student-info { color: var(--color-text-sub); }
-
-.student-row .button { flex: none; }
-
-/* 전출 학생은 흐리게. '수정' 버튼은 그대로 잘 보이게 둔다 */
-.is-moved .student-number,
-.is-moved .student-name,
-.is-moved .student-info { opacity: var(--opacity-dim); }
-
+/* 아래쪽 탭 */
 .menu {
   position: fixed;
   right: 0;
@@ -327,46 +443,484 @@ input:read-only {
   align-items: center;
   justify-content: center;
   min-height: var(--menu-height);
-  color: var(--color-text-sub);
+  color: var(--color-text);
+  font-size: var(--font-size-menu);
   text-decoration: none;
 }
 
 /* 지금 보고 있는 탭 */
 .menu a[aria-current="page"] {
-  color: var(--color-primary);
+  box-shadow: inset 0 var(--border-width-strong) var(--color-primary);
+  color: var(--color-primary-dark);
   font-weight: var(--font-weight-bold);
+}
+
+/* 모든 탭의 오른쪽 아래에 떠 있는 '+ 기록' 버튼 */
+.floating {
+  position: fixed;
+  right: var(--page-padding);
+  bottom: calc(var(--menu-height) + var(--space-m) + env(safe-area-inset-bottom));
+  z-index: 10;
+  box-shadow: var(--shadow);
+}
+
+.only-pc { display: none; }
+
+/* ───── 공통 부품 ───── */
+
+/* 안내 문구 */
+.help {
+  margin: var(--space-s) 0;
+  color: var(--color-text-sub);
+  font-size: var(--font-size-small);
+}
+
+.form .help { margin: 0; }
+
+.is-warning {
+  color: var(--color-error);
+  font-weight: var(--font-weight-bold);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin: var(--space-s) 0;
+}
+
+/* 화면 안 탭 */
+.box-tabs {
+  display: flex;
+  margin-bottom: var(--space-m);
+}
+
+.box-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-m);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-area);
+  color: var(--color-text-sub);
+  text-decoration: none;
+}
+
+.box-tabs a + a { border-left: 0; }
+
+.box-tabs a[aria-current="true"] {
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font-weight: var(--font-weight-bold);
+}
+
+/* 조회 조건 박스. 폰에서는 이름과 칸이 한 줄씩 놓인다 */
+.query {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-m);
+  padding: var(--space-s) var(--control-padding);
+  background: var(--color-area);
+}
+
+.query label { font-weight: var(--font-weight-medium); }
+
+/* 꼭 골라야 하는 조건 */
+.query .is-required::before {
+  content: "*";
+  color: var(--color-error);
+}
+
+.query-group {
+  display: flex;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.query-group .button { flex: none; }
+
+/* 폰에서는 조건을 바꾸면 바로 반영되므로 조회 버튼을 빼고, 그 자리에 내용을 더 보여 준다 */
+.query-button { display: none; }
+
+/* ───── 표 ───── */
+
+.table {
+  width: 100%;
+  border-top: var(--border-width) solid var(--color-line);
+  border-collapse: collapse;
+  font-size: var(--font-size-table);
+}
+
+.table th,
+.table td {
+  height: var(--row-height);
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: var(--border-width) solid var(--color-line);
+  text-align: left;
+}
+
+.table th {
+  background: var(--color-head);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.table tbody tr:hover { background: var(--color-tint); }
+
+.table.is-center td { text-align: center; }
+
+.table .is-error td { color: var(--color-error); }
+
+.table .button { white-space: nowrap; }
+
+.table .col-order { width: var(--col-order); }
+.table .col-date { width: var(--col-date); }
+.table .col-student { width: var(--col-student); }
+.table .col-kind { width: var(--col-kind); }
+.table .col-action { width: var(--col-action); }
+
+.table .col-order,
+.table .col-date,
+.table .col-student,
+.table .col-kind,
+.table .col-action { text-align: center; }
+
+.table .col-order,
+.table .col-date {
+  padding-right: var(--space-xs);
+  padding-left: var(--space-xs);
+  white-space: nowrap;
+}
+
+/* 조회 결과가 없을 때 */
+.table .empty-row:hover { background: none; }
+
+.table .empty-row td {
+  padding: var(--empty-padding) var(--space-s);
+  text-align: center;
+}
+
+.empty-row .icon {
+  width: var(--icon-size-large);
+  height: var(--icon-size-large);
+  color: var(--color-secondary);
+}
+
+.note-text { white-space: pre-wrap; }
+
+.star {
+  color: var(--color-text-sub);
+  font-size: var(--font-size-small);
+}
+
+.totals { max-width: var(--list-width); }
+
+/* 폰에서는 한 건을 두 줄로 보여 준다: 날짜·학생·구분·버튼 / 내용 */
+@media (max-width: 899px) {
+  .is-stack thead { display: none; }
+
+  .is-stack tbody tr:not(.empty-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-s);
+    padding: var(--space-xs) 0;
+    border-bottom: var(--border-width) solid var(--color-line);
+  }
+
+  .is-stack tr:not(.empty-row) td {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .is-stack .empty-row { display: table-row; }
+
+  .is-stack .col-date { color: var(--color-text-sub); }
+
+  .is-stack .col-action { margin-left: auto; }
+
+  .is-stack tr .col-text {
+    order: 1;
+    flex: 1 0 100%;
+    padding-bottom: var(--space-xs);
+  }
 }
 
 /* ───── 출결 상태 색 ───── */
 
-/* 이름 버튼, 종류 버튼, 작은 표시가 모두 이 색을 함께 쓴다 */
-.is-absent { --state: var(--color-absent); --on-state: var(--color-on-state); }
-.is-late { --state: var(--color-late); --on-state: var(--color-on-state-light); }
-.is-early { --state: var(--color-early); --on-state: var(--color-on-state-light); }
-.is-skip { --state: var(--color-skip); --on-state: var(--color-on-state); }
-.is-approved { --state: var(--color-approved); --on-state: var(--color-on-state); }
-.is-neis-done { --state: var(--color-neis-done); --on-state: var(--color-on-state-light); }
-.is-plain { --state: var(--color-primary); --on-state: var(--color-on-primary); }
+/* 이름 버튼, 종류 버튼, 작은 표시, 달력이 모두 이 색을 함께 쓴다 */
+.is-absent {
+  --state: var(--color-absent);
+  --on-state: var(--color-on-state);
+  --state-text: var(--color-absent-text);
+  --state-soft: var(--color-absent-soft);
+}
+
+.is-late {
+  --state: var(--color-late);
+  --on-state: var(--color-on-state-light);
+  --state-text: var(--color-late-text);
+  --state-soft: var(--color-late-soft);
+}
+
+.is-early {
+  --state: var(--color-early);
+  --on-state: var(--color-on-state-light);
+  --state-text: var(--color-early-text);
+  --state-soft: var(--color-early-soft);
+}
+
+.is-skip {
+  --state: var(--color-skip);
+  --on-state: var(--color-on-state);
+  --state-text: var(--color-skip-text);
+  --state-soft: var(--color-skip-soft);
+}
+
+.is-approved {
+  --state: var(--color-approved);
+  --on-state: var(--color-on-state);
+  --state-text: var(--color-approved-text);
+  --state-soft: var(--color-approved-soft);
+}
+
+.is-neis-done {
+  --state: var(--color-neis-done);
+  --on-state: var(--color-on-state-light);
+}
+
+.is-note {
+  --state: var(--color-note);
+  --on-state: var(--color-on-state);
+  --state-text: var(--color-note-text);
+  --state-soft: var(--color-note-soft);
+}
+
+.is-deadline {
+  --state: var(--color-error);
+  --state-text: var(--color-error);
+}
+
+.is-plain {
+  --state: var(--color-primary);
+  --on-state: var(--color-on-primary);
+}
+
+.state-text { color: var(--state-text); }
+
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-s);
+  border-radius: var(--radius);
+  background: var(--state);
+  color: var(--on-state);
+  font-size: var(--font-size-table);
+  white-space: nowrap;
+}
+
+.badge.is-neis-done { margin-left: var(--space-xs); }
+
+/* 누가기록 태그는 출결보다 차분하게 */
+.badge.is-note {
+  background: var(--state-soft);
+  color: var(--state-text);
+}
+
+.dot {
+  display: inline-block;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-dot);
+  background: var(--state);
+}
+
+/* ───── 홈: 달력 ───── */
+
+.home { display: grid; gap: 0 var(--space-l); }
+
+.home-calendar,
+.home-side { min-width: 0; }
+
+.home .section-title:first-child { margin-top: 0; }
+
+.home-side > section { margin-top: var(--space-l); }
+
+.calendar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.calendar-title {
+  padding: 0 var(--space-s);
+  font-size: var(--font-size);
+  font-weight: var(--font-weight-medium);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-m);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-small);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.calendar {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendar th {
+  height: var(--panel-row);
+  border: var(--border-width) solid var(--color-line);
+  background: var(--color-area);
+  font-size: var(--font-size-table);
+  font-weight: var(--font-weight-medium);
+}
+
+.calendar td {
+  height: var(--calendar-cell);
+  padding: 0;
+  border: var(--border-width) solid var(--color-line);
+  vertical-align: top;
+}
+
+.calendar .is-sunday,
+.calendar .is-sunday .day-number { color: var(--color-sunday); }
+
+.calendar .is-saturday,
+.calendar .is-saturday .day-number { color: var(--color-saturday); }
+
+.calendar .is-gray { background: var(--color-area); }
+
+.calendar .is-picked { background: var(--color-picked); }
+
+.calendar .is-today:not(.is-picked) { background: var(--color-surface); }
+
+.calendar .is-today {
+  outline: var(--border-width-strong) solid var(--color-primary);
+  outline-offset: calc(var(--border-width-strong) * -1);
+}
+
+/* 칸 전체가 눌리는 버튼 */
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: var(--border-width-strong);
+  width: 100%;
+  height: 100%;
+  min-height: var(--calendar-cell);
+  padding: var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-table);
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:focus-visible { outline-offset: calc(var(--border-width-strong) * -1); }
+
+.day-number {
+  flex: 1 0 100%;
+  text-align: center;
+}
+
+/* 폰에서는 글 대신 색 점만 보여 준다 */
+.day-line {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  overflow: hidden;
+  border-radius: var(--radius-dot);
+  background: var(--state);
+  color: transparent;
+  font-size: 0;
+}
+
+.day-more { display: none; }
+
+/* ───── 홈: 처리할 일 ───── */
+
+.is-link { cursor: pointer; }
+
+.todo-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-s);
+}
+
+.todo-scroll .col-date { width: var(--col-date-short); }
+
+.todo-text .check {
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.todo-text .help { margin: 0; }
+
+.todo-day {
+  color: var(--color-primary-dark);
+  font-weight: var(--font-weight-medium);
+}
+
+.todo-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.todo-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-s) 0;
+  cursor: default;
+}
+
+/* ───── 학생 목록 ───── */
+
+.student-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  font-weight: var(--font-weight-medium);
+}
+
+.student-table th,
+.student-table td { padding: var(--space-xs); }
+
+/* 전출 학생은 흐리게. '수정' 버튼은 그대로 잘 보이게 둔다 */
+.is-moved td,
+.is-moved .student-name { color: var(--color-text-off); }
 
 /* ───── 출결: 오늘 기록 ───── */
 
-.date-bar {
-  display: flex;
-  gap: var(--space-s);
-  max-width: var(--form-width);
-}
-
-.date-bar .button { flex: none; }
-
-.date-bar input {
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-s);
-}
-
 .attendance-summary {
   min-height: calc(var(--font-size) * var(--line-height));
-  margin: var(--space-s) 0;
   font-weight: var(--font-weight-bold);
 }
 
@@ -376,26 +930,38 @@ input:read-only {
   gap: var(--space-s);
 }
 
+/* 기록이 있으면 왼쪽에 상태 색 띠가 생기고 배경이 연하게 칠해진다 */
 .student-button {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: var(--student-button-height);
-  padding: 0;
-  border: var(--border-width) solid var(--state, var(--color-border));
+  padding: var(--space-xs) var(--state-band);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--state, var(--color-surface));
-  color: var(--on-state, var(--color-text));
+  background: var(--state-soft, var(--color-surface));
+  box-shadow: inset var(--state-band) 0 var(--state, transparent);
+  color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
 
-.student-button:disabled { opacity: var(--opacity-dim); cursor: default; }
+.student-button:hover { border-color: var(--color-primary); }
 
-.student-state { font-weight: var(--font-weight-bold); }
+.student-button:disabled {
+  border-color: var(--color-line);
+  color: var(--color-text-off);
+  cursor: default;
+}
 
-/* ───── 아래에서 올라오는 입력창 ───── */
+.student-state {
+  color: var(--state-text);
+  font-size: var(--font-size-table);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ───── 입력창: 폰에서는 아래에서 올라온다 ───── */
 
 .sheet {
   width: 100%;
@@ -404,7 +970,6 @@ input:read-only {
   margin: auto auto 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
   background: var(--color-surface);
   color: var(--color-text);
   overscroll-behavior: contain;
@@ -421,7 +986,11 @@ input:read-only {
   gap: var(--space-s);
 }
 
+.sheet-header .button { flex: none; }
+
 .sheet .form { margin-bottom: 0; }
+
+.sheet h3 { font-size: var(--font-size); }
 
 .record-rows {
   margin: 0;
@@ -441,18 +1010,10 @@ input:read-only {
 
 .record-row .button { flex: none; }
 
-.badge {
-  display: inline-block;
-  padding: 0 var(--space-s);
-  border-radius: var(--radius);
-  background: var(--state);
-  color: var(--on-state);
-}
-
 .choices {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-s);
+  gap: var(--space-xs);
 }
 
 .choices-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -471,90 +1032,56 @@ input:read-only {
   font-weight: var(--font-weight-bold);
 }
 
-/* ───── 누가기록과 학생 타임라인 ───── */
-
-/* 모든 탭의 오른쪽 아래에 떠 있는 '+ 기록' 버튼 */
-.floating {
-  position: fixed;
-  right: var(--space-m);
-  bottom: calc(var(--menu-height) + var(--space-m) + env(safe-area-inset-bottom));
-  z-index: 10;
-  box-shadow: var(--shadow);
-}
-
-.filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-s);
-  max-width: var(--list-width);
-  margin: var(--space-s) 0;
-}
-
-.filters input { grid-column: 1 / -1; }
-
-.note-text { white-space: pre-wrap; }
-
-.star { color: var(--color-text-sub); }
-
-.totals {
-  max-width: var(--form-width);
-  margin-top: var(--space-s);
-}
-
-/* ───── 출결: 월별 보기 ───── */
-
-.month-title {
-  flex: 1;
-  align-self: center;
-  text-align: center;
-}
-
-.month-check { margin-top: var(--space-m); }
-
-.month-list-title { margin-top: var(--space-m); }
-
-.is-warning { color: var(--color-error); font-weight: var(--font-weight-bold); }
+/* ───── 출결: 월별 집계 ───── */
 
 /* 표만 옆으로 밀리고 화면 전체는 움직이지 않는다 */
 .table-scroll {
   overflow-x: auto;
   border: var(--border-width) solid var(--color-line);
-  background: var(--color-surface);
 }
 
 .month-table {
   border-collapse: separate;
   border-spacing: 0;
+  font-size: var(--font-size-table);
   white-space: nowrap;
 }
 
 .month-table th,
 .month-table td {
-  padding: var(--space-xs);
+  height: var(--panel-row);
+  padding: var(--border-width-strong) var(--space-xs);
   border-right: var(--border-width) solid var(--color-line);
   border-bottom: var(--border-width) solid var(--color-line);
   text-align: center;
 }
 
-.month-table thead th { font-weight: var(--font-weight-bold); }
-
 .month-table tbody th { font-weight: inherit; }
 
 .month-table .day-cell { min-width: var(--day-width); }
 
-.month-table .is-weekend { background: var(--color-weekend); }
+.month-table .is-weekend { background: var(--color-area); }
 
 /* 이름 칸은 표를 옆으로 밀어도 왼쪽에 붙어 있다 */
 .month-table .name-cell {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--color-surface);
   min-width: var(--name-width);
   max-width: var(--name-width);
+  background: var(--color-surface);
   white-space: normal;
   text-align: left;
 }
+
+.month-table thead th,
+.month-table thead .name-cell {
+  background: var(--color-head);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.month-table tbody tr:hover > * { background: var(--color-tint); }
 
 .month-table .is-warning {
   color: var(--color-error);
@@ -566,38 +1093,26 @@ input:read-only {
 .mark {
   display: block;
   padding: 0 var(--space-xs);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   background: var(--state);
   color: var(--on-state);
 }
 
-.mark + .mark { margin-top: var(--space-xs); }
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  min-height: var(--touch-size);
-}
-
-.check input {
-  width: var(--check-size);
-  min-height: var(--check-size);
-  margin: 0;
-}
+.mark + .mark { margin-top: var(--border-width-strong); }
 
 /* ───── 알림, 로딩, 다시 시도 ───── */
 
 .loading {
   position: fixed;
-  top: var(--space-s);
+  top: calc(var(--bar-height) + var(--space-s));
   left: 50%;
   z-index: 30;
   transform: translateX(-50%);
-  padding: 0 var(--space-m);
+  padding: var(--space-xs) var(--space-m);
+  border: var(--border-width) solid var(--color-primary);
   border-radius: var(--radius);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
 }
 
 .toast,
@@ -640,41 +1155,248 @@ input:read-only {
 
 .retry-buttons .button { flex: 1; }
 
-/* ───── 앱 화면: PC (폭 900px 이상) ───── */
+/* ───── 앱의 틀: PC (폭 900px 이상) ───── */
 
 @media (min-width: 900px) {
-  .app { padding-left: var(--menu-width); }
+  /* 위: 파란 줄, 큰 메뉴 / 아래: 왼쪽 메뉴, 본문 */
+  .app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: var(--bar-height) var(--menu-height) 1fr;
+    min-height: 100vh;
+  }
 
-  .app-main { padding-bottom: var(--floating-space); }
+  .app-header { grid-column: 1 / -1; }
 
-  .floating { bottom: var(--space-l); }
-
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .button-bar { display: inline-flex; min-height: 0; }
 
   .menu {
-    top: 0;
-    right: auto;
-    flex-direction: column;
-    width: var(--menu-width);
-    padding: var(--space-m) 0;
+    position: sticky;
+    top: var(--bar-height);
+    grid-column: 1 / -1;
+    gap: var(--space-l);
+    padding: 0 0 0 var(--menu-start);
     border-top: 0;
-    border-right: var(--border-width) solid var(--color-line);
+    border-bottom: var(--border-width) solid var(--color-frame);
   }
 
   .menu a {
     flex: none;
-    justify-content: flex-start;
-    padding: 0 var(--space-l);
+    min-height: 0;
+    padding: 0 var(--space-xs);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .menu a[aria-current="page"] {
+    box-shadow: none;
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-strong);
+    text-underline-offset: var(--space-s);
+  }
+
+  /* 왼쪽 메뉴는 본문을 내려도 제자리에 있다 */
+  .side {
+    position: sticky;
+    top: calc(var(--bar-height) + var(--menu-height));
+    display: flex;
+    height: calc(100vh - var(--bar-height) - var(--menu-height));
+    border-right: var(--border-width) solid var(--color-frame);
+  }
+
+  .side-icons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: var(--rail-width);
+    padding: var(--space-s) var(--space-xs);
+    background: var(--color-tint);
+  }
+
+  .side-icons a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--rail-icon);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-handle);
+  }
+
+  .side-icons .icon {
+    width: var(--rail-icon-inner);
+    height: var(--rail-icon-inner);
+  }
+
+  .side-icons a[aria-current="page"] {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .side-panel {
+    width: var(--panel-width);
+    overflow-y: auto;
+    border-left: var(--border-width) solid var(--color-line);
+  }
+
+  .side-title {
+    padding: var(--space-s) var(--control-padding);
+    border-bottom: var(--border-width) solid var(--color-line);
+    background: var(--color-area);
+    font-size: var(--font-size);
+  }
+
+  .side-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side-links a {
+    display: flex;
+    align-items: center;
+    min-height: var(--panel-row);
+    padding: 0 var(--space-m);
+    border-bottom: var(--border-width) solid var(--color-line);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .side-links a:hover { background: var(--color-tint); }
+
+  .side-links a[aria-current="page"] {
+    background: var(--color-tint);
+    color: var(--color-primary-dark);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .side-handle {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    z-index: 5;
+    width: var(--handle-width);
+    height: var(--handle-height);
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--color-handle);
+    color: var(--color-on-primary);
+    font-size: var(--font-size-small);
+    cursor: pointer;
+  }
+
+  .is-side-closed .side-panel { display: none; }
+
+  .app-main { padding-bottom: var(--page-padding); }
+
+  /* PC에서는 '+ 기록'을 큰 메뉴 줄의 오른쪽 끝에 둔다 */
+  .floating {
+    top: calc(var(--bar-height) + (var(--menu-height) - var(--control-height)) / 2);
+    bottom: auto;
+    box-shadow: none;
+  }
+
+  .only-pc { display: inline; }
+
+  .page-title {
+    position: static;
+    margin-bottom: var(--space-m);
+    clip-path: none;
+  }
+
+  /* 조회 조건을 한 줄에 늘어놓고, 조회 버튼은 오른쪽 끝에 둔다 */
+  .query {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-l);
+  }
+
+  .query label:not(:first-child) { margin-left: var(--space-m); }
+
+  .query select,
+  .query input { width: auto; min-width: var(--query-width); }
+
+  .query-button {
+    display: inline-flex;
+    margin-left: auto;
   }
 
   .student-buttons { grid-template-columns: repeat(auto-fill, minmax(var(--student-button-width), 1fr)); }
 
-  /* PC에서는 입력창을 화면 가운데에 놓는다 */
+  /* 달력 칸 안에 글로 보여 준다 */
+  .day {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 0;
+    padding: var(--space-xs);
+  }
+
+  .day-number { flex: none; text-align: left; }
+
+  .day-line,
+  .day-more {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--state-text);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .day-line::before { content: "· "; }
+
+  .day-more { color: var(--color-text-sub); }
+
+  /* 할 일이 많으면 표 안에서만 내려간다 */
+  .todo-scroll {
+    max-height: calc(var(--row-height) * 10);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .todo-scroll th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  /* 입력창은 파란 제목줄이 있는 가운데 대화상자 */
   .sheet {
     margin: auto;
+    border: var(--border-width) solid var(--color-primary);
     border-radius: var(--radius);
   }
 
+  .sheet-header {
+    margin: calc(var(--space-m) * -1) calc(var(--space-m) * -1) var(--space-m);
+    padding: var(--space-xs) var(--space-m);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .button-close {
+    border-color: var(--color-on-primary);
+    background: transparent;
+    color: var(--color-on-primary);
+  }
+
+  .button-close:hover { background: var(--color-primary-dark); }
+
   .toast,
   .retry-box { bottom: var(--space-l); }
+}
+
+/* 넓은 PC에서는 달력(60%)과 처리할 일(40%)을 나란히 놓는다 */
+@media (min-width: 1200px) {
+  .home { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+
+  .home-side > section:first-child,
+  .home-side > [hidden] + section,
+  .home-side > section:first-child .section-bar { margin-top: 0; }
 }

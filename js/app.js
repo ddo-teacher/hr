@@ -9,7 +9,7 @@
 import { $, showToast, onSubmit } from './ui.js';
 import { callApi } from './api.js';
 import { getAddress, setAddress, getToken, setLogin, clearLogin } from './storage.js';
-import { today, schoolYearOf } from './dates.js';
+import { today, schoolYearOf, isRealDate } from './dates.js';
 import { showStudents, clearStudents, onStudentDetail } from './students.js';
 import { showHome, clearHome } from './home.js';
 import { showDay, clearAttendance } from './attendance.js';
@@ -17,12 +17,13 @@ import { showMonth, clearMonth } from './attendance-month.js';
 import { showNotes, clearNotes, reopenFailedNote } from './notes.js';
 import { showTimeline, clearTimeline } from './timeline.js';
 import { showSettings, useSettings } from './settings.js';
+import { MENUS, renderSide } from './side-menu.js';
 
 // 웹 앱 주소 모양 (학교·회사 계정은 가운데에 a/macros/도메인/이 들어간다)
 const ADDRESS_PATTERN = /^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/;
 
 const SCREENS = ['address', 'password', 'login', 'class', 'app'];
-const TABS = { home: '홈', attendance: '출결', notes: '기록', students: '학생', more: '더보기' };
+const TABS = Object.keys(MENUS); // 큰 메뉴: home, attendance, notes, students, more
 
 // ───────────── 화면 바꾸기 ─────────────
 
@@ -40,14 +41,14 @@ function showScreen(name) {
  */
 function showTab() {
   const [first, ...path] = location.hash.slice(1).split('/');
-  const current = Object.keys(TABS).includes(first) ? first : 'home';
-  Object.keys(TABS).forEach((tab) => {
+  const current = TABS.includes(first) ? first : 'home';
+  TABS.forEach((tab) => {
     $('tab-' + tab).hidden = tab !== current;
     const link = document.querySelector('.menu a[href="#' + tab + '"]');
     if (tab === current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  $('tab-title').textContent = TABS[current];
+  renderSide(current, path);
   window.scrollTo(0, 0);
   if (current === 'home') showHome();
   if (current === 'attendance') showAttendance(path);
@@ -64,7 +65,8 @@ function showAttendance([view, list, month]) {
   $('link-day').setAttribute('aria-current', String(!isMonth));
   $('link-month').setAttribute('aria-current', String(isMonth));
   if (isMonth) showMonth(list, month);
-  else showDay(view === 'today');
+  else if (view === 'today') showDay(today());
+  else showDay(isRealDate(view) ? view : ''); // #attendance/2026-12-14처럼 날짜를 정해 열 수 있다
 }
 
 // ───────────── 첫 실행과 로그인 ─────────────
@@ -163,8 +165,9 @@ async function openApp() {
 
 function startApp(settings) {
   useSettings(settings);
-  $('class-name').textContent =
+  $('class-name').textContent = '· ' +
     settings['학년도'] + '학년도 ' + settings['학년'] + '학년 ' + settings['반'].replace(/반$/, '') + '반';
+  $('teacher-name').textContent = '· ' + settings['담임명'];
   // 시작할 때 이미 앱 화면을 보여 줬다면 다시 그리지 않는다 (같은 자료를 두 번 받지 않게)
   if ($('screen-app').hidden) {
     showScreen('app');
@@ -183,13 +186,17 @@ function clearAll() {
   clearHome();
 }
 
-$('button-logout').addEventListener('click', () => {
+function logout() {
   clearLogin();
   // 먼저 내용을 지우고 새로 연다. 지우지 않으면 브라우저의 '뒤로 가기'가 이전 화면을 되살릴 수 있다.
   clearAll();
   showScreen('login');
   location.replace(location.pathname);
-});
+}
+
+// PC는 위쪽 파란 줄, 폰은 '설정' 탭에 있다
+$('button-logout').addEventListener('click', logout);
+$('button-logout-top').addEventListener('click', logout);
 
 // 서버가 '로그인이 필요해요'라고 답하면 api.js가 이 신호를 보낸다
 window.addEventListener('login-required', () => {
@@ -225,6 +232,14 @@ async function start() {
 }
 
 start();
+
+// 글꼴(Noto Sans KR)은 화면을 그린 뒤에 받는다.
+// 인터넷이 느리거나 막혀 있어도 기다리지 않고 맑은 고딕으로 바로 보인다.
+const font = document.createElement('link');
+font.rel = 'stylesheet';
+font.referrerPolicy = 'no-referrer';
+font.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap';
+document.head.append(font);
 
 // 앱으로 설치할 수 있게 해 주는 서비스 워커. 실패해도 앱은 그대로 쓸 수 있다.
 if ('serviceWorker' in navigator) {

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- 이 앱의 파일과 Apps Script에만 연결되도록 막아 두는 안전장치 -->
+  <!-- 이 앱의 파일과 Apps Script, 글꼴(Google Fonts)에만 연결되도록 막아 두는 안전장치 -->
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+    content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="robots" content="noindex">
   <!-- 앱 창 위쪽 색. css/style.css의 --color-primary와 같은 값으로 맞춘다 -->
-  <meta name="theme-color" content="#2f5d8a">
+  <meta name="theme-color" content="#3772ff">
   <title>담임노트</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -17,6 +17,21 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- 직접 그린 선 아이콘. 쓸 때는 <svg class="icon"><use href="#icon-이름"/></svg> -->
+  <svg class="icon-store" aria-hidden="true">
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-6h4v6"/></symbol>
+    <symbol id="icon-attendance" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7M8.5 15l2.5 2.5 4.5-4.5"/></symbol>
+    <symbol id="icon-notes" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6zM9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="icon-students" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20c.5-4 3.5-6 7.5-6s7 2 7.5 6z"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM12 5.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21"/></symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4"/></symbol>
+    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </svg>
+
   <!-- 서버와 주고받는 동안 맨 위에 나타나는 표시 -->
   <div id="loading" class="loading" role="status" hidden>잠시만요…</div>
 
@@ -79,57 +94,124 @@
   <!-- 로그인한 뒤의 앱 화면 -->
   <div id="screen-app" class="app" hidden>
     <header class="app-header">
-      <h1 id="tab-title">홈</h1>
-      <span id="class-name"></span>
+      <p class="app-name"><strong>담임노트</strong> <span id="class-name"></span> <span id="teacher-name"></span></p>
+      <a href="#more" class="button button-bar"><svg class="icon" aria-hidden="true"><use href="#icon-more"/></svg>설정</a>
+      <button type="button" id="button-logout-top" class="button button-bar"><svg class="icon" aria-hidden="true"><use href="#icon-logout"/></svg>로그아웃</button>
     </header>
 
-    <!-- 폰에서는 아래쪽, PC에서는 왼쪽에 놓인다 -->
+    <!-- 폰에서는 아래쪽 탭, PC에서는 위쪽 큰 메뉴 -->
     <nav class="menu" aria-label="주 메뉴">
       <a href="#home">홈</a>
       <a href="#attendance">출결</a>
-      <a href="#notes">기록</a>
+      <a href="#notes">누가기록</a>
       <a href="#students">학생</a>
-      <a href="#more">더보기</a>
+      <a href="#more">설정</a>
     </nav>
 
+    <!-- 왼쪽 아이콘 줄과 하위 메뉴 (PC에서만 보인다). 내용은 js/side-menu.js가 만든다 -->
+    <aside class="side">
+      <nav id="side-icons" class="side-icons" aria-label="바로 가기"></nav>
+      <nav id="side-panel" class="side-panel" aria-label="하위 메뉴">
+        <h2 id="side-title" class="side-title"></h2>
+        <ul id="side-links" class="side-links"></ul>
+      </nav>
+      <button type="button" id="button-side" class="side-handle" aria-controls="side-panel"></button>
+    </aside>
+
     <main class="app-main">
+      <h1 id="tab-title" class="page-title"></h1>
       <section id="tab-home" hidden>
         <div id="home-failed" hidden>
           <p>자료를 불러오지 못했어요.</p>
           <button type="button" id="button-reload-home" class="button">다시 불러오기</button>
         </div>
-        <!-- 카드는 js/home.js가 만든다 -->
-        <div id="home-cards" class="cards"></div>
+        <!-- 왼쪽: 월간 달력, 오른쪽: 고른 날 상세와 처리할 일. 내용은 js/home.js가 만든다 -->
+        <div id="home-content" class="home">
+          <div class="home-calendar">
+            <h2 class="section-title">월간일정</h2>
+            <div class="calendar-bar">
+              <button type="button" id="button-prev-calendar" class="button button-icon" aria-label="이전 달"><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></button>
+              <h3 id="calendar-title" class="calendar-title" aria-live="polite"></h3>
+              <button type="button" id="button-next-calendar" class="button button-icon" aria-label="다음 달"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+              <button type="button" id="button-this-calendar" class="button" hidden>이번 달</button>
+              <ul class="legend" aria-label="범례">
+                <li><i class="dot is-absent"></i><i class="dot is-late"></i><i class="dot is-early"></i><i class="dot is-skip"></i><i class="dot is-approved"></i>출결</li>
+                <li><i class="dot is-note"></i>누가기록</li>
+                <li><i class="dot is-deadline"></i>마감</li>
+              </ul>
+            </div>
+            <table id="calendar" class="calendar" aria-label="월간일정"></table>
+          </div>
+          <div id="home-side" class="home-side" hidden>
+            <section id="day-detail" hidden>
+              <div class="section-bar">
+                <h2 id="day-title" class="section-title"></h2>
+                <a id="day-record" class="button button-primary">이 날 출결 기록하기</a>
+                <button type="button" id="button-close-day" class="button button-icon" aria-label="상세 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+              </div>
+              <table class="table">
+                <thead><tr><th class="col-student">학생</th><th class="col-kind">구분</th><th>내용</th></tr></thead>
+                <tbody id="day-rows"></tbody>
+              </table>
+            </section>
+            <section>
+              <h2 class="section-title">처리할 일</h2>
+              <div class="todo-scroll">
+                <table class="table">
+                  <thead><tr><th class="col-order">순번</th><th>내용</th><th class="col-date">날짜</th></tr></thead>
+                  <tbody id="todo-rows"></tbody>
+                </table>
+              </div>
+              <p class="help">※ 행을 누르면 해당 화면으로 이동해요.</p>
+            </section>
+            <section>
+              <h2 id="summary-title" class="section-title"></h2>
+              <table id="month-summary" class="table is-center"></table>
+            </section>
+          </div>
+        </div>
       </section>
       <section id="tab-attendance" hidden>
-        <div class="toolbar">
-          <a id="link-day" href="#attendance" class="button choice is-plain">오늘</a>
-          <a id="link-month" href="#attendance/month" class="button choice is-plain">월별</a>
+        <div class="box-tabs">
+          <a id="link-day" href="#attendance">오늘 기록</a>
+          <a id="link-month" href="#attendance/month">월별 집계</a>
         </div>
 
         <!-- 오늘 기록 -->
         <div id="attendance-day" hidden>
-          <div class="date-bar">
-            <button type="button" id="button-prev-day" class="button" aria-label="이전 날">◀</button>
-            <input id="input-date" type="date" aria-label="날짜" required>
-            <button type="button" id="button-next-day" class="button" aria-label="다음 날">▶</button>
-            <button type="button" id="button-today" class="button" hidden>오늘</button>
+          <div class="query">
+            <label for="input-date" class="is-required">날짜</label>
+            <div class="query-group">
+              <button type="button" id="button-prev-day" class="button button-icon" aria-label="이전 날"><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></button>
+              <input id="input-date" type="date" required>
+              <button type="button" id="button-next-day" class="button button-icon" aria-label="다음 날"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+              <button type="button" id="button-today" class="button" hidden>오늘</button>
+            </div>
+            <button type="button" id="button-query-day" class="button button-primary query-button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>조회</button>
           </div>
           <p id="attendance-summary" class="attendance-summary" role="status"></p>
           <p id="attendance-empty" hidden>재학생이 없어요. <a href="#students/paste">명렬표를 먼저 등록해 주세요.</a></p>
           <div id="attendance-students" class="student-buttons"></div>
+          <p class="help">※ 이름을 누르면 출결을 기록할 수 있어요.</p>
         </div>
 
         <!-- 월별 보기 -->
         <div id="attendance-month" hidden>
-          <div class="date-bar">
-            <button type="button" id="button-prev-month" class="button" aria-label="이전 달">◀</button>
-            <h2 id="month-title" class="month-title"></h2>
-            <button type="button" id="button-next-month" class="button" aria-label="다음 달">▶</button>
-            <button type="button" id="button-this-month" class="button" hidden>이번 달</button>
+          <div class="query">
+            <label for="select-year" class="is-required">학년도</label>
+            <select id="select-year"></select>
+            <label for="select-month" class="is-required">월</label>
+            <div class="query-group">
+              <button type="button" id="button-prev-month" class="button button-icon" aria-label="이전 달"><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></button>
+              <select id="select-month"></select>
+              <button type="button" id="button-next-month" class="button button-icon" aria-label="다음 달"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+              <button type="button" id="button-this-month" class="button" hidden>이번 달</button>
+            </div>
+            <button type="button" id="button-query-month" class="button button-primary query-button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>조회</button>
           </div>
+          <h2 id="month-title" class="section-title"></h2>
           <div id="month-content" hidden>
-            <div class="toolbar month-check">
+            <div class="toolbar">
               <a id="link-proof" href="#attendance/month/proof" class="button choice is-plain"></a>
               <a id="link-neis" href="#attendance/month/neis" class="button choice is-plain"></a>
               <button type="button" id="button-month-done" class="button button-primary">이 달 나이스 입력 완료</button>
@@ -137,10 +219,14 @@
 
             <!-- 증빙 미제출·나이스 미입력 목록 -->
             <div id="month-list" hidden>
-              <a href="#attendance/month" class="button">← 표</a>
-              <h3 id="month-list-title" class="month-list-title"></h3>
-              <p id="month-list-empty">해당하는 기록이 없어요.</p>
-              <ul id="month-list-rows" class="record-rows"></ul>
+              <div class="section-bar">
+                <h3 id="month-list-title" class="section-title"></h3>
+                <a href="#attendance/month" class="button">← 표</a>
+              </div>
+              <table class="table is-stack">
+                <thead><tr><th class="col-date">날짜</th><th class="col-student">학생</th><th class="col-kind">구분</th><th>내용</th><th class="col-action">관리</th></tr></thead>
+                <tbody id="month-list-rows"></tbody>
+              </table>
             </div>
 
             <!-- 학생 × 날짜 표 -->
@@ -149,33 +235,50 @@
               <div class="table-scroll" tabindex="0" role="region" aria-labelledby="month-title">
                 <table id="month-table" class="month-table"></table>
               </div>
-              <p class="help">회색 기호는 나이스에 이미 입력한 기록이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
+              <p class="help">※ 회색 기호는 나이스에 이미 입력한 기록이에요. 표는 옆으로 밀어서 볼 수 있어요.</p>
               <p id="month-convert-help" class="help" hidden></p>
             </div>
           </div>
         </div>
       </section>
       <section id="tab-notes" hidden>
-        <div class="filters">
-          <select id="filter-student" aria-label="학생"><option value="">모든 학생</option></select>
-          <select id="filter-tag" aria-label="태그"><option value="">모든 태그</option></select>
-          <input id="filter-text" type="search" placeholder="내용, 이름 검색" aria-label="검색" autocomplete="off">
+        <div class="query">
+          <label for="filter-student">학생</label>
+          <select id="filter-student"><option value="">모든 학생</option></select>
+          <label for="filter-tag">태그</label>
+          <select id="filter-tag"><option value="">모든 태그</option></select>
+          <label for="filter-text">검색</label>
+          <input id="filter-text" type="search" placeholder="내용, 이름" autocomplete="off">
+          <button type="button" id="button-query-notes" class="button button-primary query-button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>조회</button>
         </div>
         <div id="notes-content" hidden>
           <p id="notes-summary" role="status"></p>
-          <ul id="notes-rows" class="record-rows"></ul>
+          <table class="table is-stack">
+            <thead><tr><th class="col-date">날짜</th><th class="col-student">학생</th><th class="col-kind">태그</th><th>내용</th><th class="col-action">관리</th></tr></thead>
+            <tbody id="notes-rows"></tbody>
+          </table>
         </div>
       </section>
       <section id="tab-students" hidden>
 
         <!-- 목록 -->
         <div id="students-list" hidden>
-          <div class="toolbar">
+          <div class="query">
+            <label for="filter-state">상태</label>
+            <select id="filter-state"><option value="">전체</option><option>재학</option><option>전출</option></select>
+            <label for="filter-name">검색</label>
+            <input id="filter-name" type="search" placeholder="이름, 학번" autocomplete="off">
+            <button type="button" id="button-query-students" class="button button-primary query-button"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg>조회</button>
+          </div>
+          <div class="section-bar">
+            <p id="students-summary"></p>
             <a href="#students/paste" class="button button-primary">명렬표 붙여넣기</a>
             <a href="#students/new" class="button">학생 추가</a>
           </div>
-          <p id="students-summary"></p>
-          <ul id="students-rows" class="student-rows"></ul>
+          <table class="table is-center student-table">
+            <thead><tr><th>번호</th><th>학번</th><th>이름</th><th>구분</th><th>상태</th><th>관리</th></tr></thead>
+            <tbody id="students-rows"></tbody>
+          </table>
         </div>
 
         <!-- 붙여넣기 등록 -->
@@ -203,7 +306,7 @@
         <div id="students-form" hidden>
           <a href="#students" class="button">← 목록</a>
           <form id="form-student" class="form" novalidate>
-            <h2 id="student-form-title"></h2>
+            <h2 id="student-form-title" class="section-title"></h2>
             <label for="input-student-number">번호</label>
             <input id="input-student-number" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
             <label for="input-student-id">학번</label>
@@ -217,7 +320,7 @@
             <label for="input-student-state">상태</label>
             <select id="input-student-state"><option>재학</option><option>전출</option></select>
             <p class="form-error" role="alert" hidden></p>
-            <button type="submit" class="button button-primary">저장</button>
+            <button type="submit" class="button button-secondary">저장</button>
           </form>
           <form id="form-delete" class="form" novalidate>
             <p class="form-error" role="alert" hidden></p>
@@ -231,24 +334,28 @@
             <a href="#students" class="button">← 목록</a>
             <a id="detail-edit" href="#students" class="button">수정</a>
           </div>
-          <h2 id="detail-name"></h2>
+          <h2 id="detail-name" class="section-title"></h2>
           <p id="detail-info"></p>
           <div id="detail-content" hidden>
-            <h3 id="detail-totals-title"></h3>
-            <table id="detail-totals" class="table totals"></table>
-            <p class="help">결과의 괄호 안은 교시 수예요.</p>
-            <div class="filters">
-              <select id="timeline-type" aria-label="종류"><option value="">모든 기록</option></select>
-              <input id="timeline-text" type="search" placeholder="내용 검색" aria-label="검색" autocomplete="off">
+            <h3 id="detail-totals-title" class="section-title"></h3>
+            <table id="detail-totals" class="table is-center totals"></table>
+            <p class="help">※ 결과의 괄호 안은 교시 수예요.</p>
+            <div class="query">
+              <label for="timeline-type">종류</label>
+              <select id="timeline-type"><option value="">모든 기록</option></select>
+              <label for="timeline-text">검색</label>
+              <input id="timeline-text" type="search" placeholder="내용" autocomplete="off">
             </div>
-            <p id="timeline-empty"></p>
-            <ul id="timeline-rows" class="record-rows"></ul>
+            <table class="table is-stack">
+              <thead><tr><th class="col-date">날짜</th><th class="col-kind">구분</th><th>내용</th><th class="col-action">관리</th></tr></thead>
+              <tbody id="timeline-rows"></tbody>
+            </table>
           </div>
         </div>
       </section>
       <section id="tab-more" hidden>
         <form id="form-settings" class="form" novalidate>
-          <h2>출결 설정</h2>
+          <h2 class="section-title">출결 설정</h2>
           <label for="input-deadline">나이스 출결 마감일 (다음 달 며칠)</label>
           <input id="input-deadline" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
           <label for="input-warn-days">연간 결석이 며칠 이상이면 경고할까요? (비워 두면 경고 안 함)</label>
@@ -259,14 +366,14 @@
             <input id="input-convert-count" type="text" inputmode="numeric" maxlength="2" autocomplete="off">
           </div>
           <p class="form-error" role="alert" hidden></p>
-          <button type="submit" class="button button-primary">저장</button>
+          <button type="submit" class="button button-secondary">저장</button>
         </form>
         <button type="button" id="button-logout" class="button">로그아웃</button>
       </section>
     </main>
 
     <!-- 어느 탭에서든 누가기록을 바로 쓰는 버튼 -->
-    <button type="button" id="button-new-note" class="button button-primary floating">+ 기록</button>
+    <button type="button" id="button-new-note" class="button button-primary floating"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>기록</button>
   </div>
 
   <!-- 누가기록 입력창 -->
@@ -274,7 +381,7 @@
     <div class="sheet-body">
       <div class="sheet-header">
         <h2 id="note-title"></h2>
-        <button type="button" id="button-close-note" class="button">닫기</button>
+        <button type="button" id="button-close-note" class="button button-close">닫기</button>
       </div>
       <form id="form-note" class="form" novalidate>
         <div id="field-note-students">
@@ -290,7 +397,7 @@
         <label for="input-note-date">날짜</label>
         <input id="input-note-date" type="date" required>
         <p class="form-error" role="alert" hidden></p>
-        <button type="submit" class="button button-primary">저장</button>
+        <button type="submit" class="button button-secondary">저장</button>
       </form>
       <form id="form-note-delete" class="form" novalidate>
         <p class="form-error" role="alert" hidden></p>
@@ -304,7 +411,7 @@
     <div class="sheet-body">
       <div class="sheet-header">
         <h2 id="sheet-title"></h2>
-        <button type="button" id="button-close-sheet" class="button">닫기</button>
+        <button type="button" id="button-close-sheet" class="button button-close">닫기</button>
       </div>
       <ul id="sheet-records" class="record-rows"></ul>
       <form id="form-attendance" class="form" novalidate>
@@ -319,8 +426,8 @@
         <label for="input-memo">메모 (선택)</label>
         <input id="input-memo" type="text" maxlength="500" autocomplete="off">
         <p class="form-error" role="alert" hidden></p>
-        <button type="submit" class="button button-primary">저장</button>
-        <button type="button" id="button-cancel-edit" class="button" hidden>수정 취소</button>
+        <button type="submit" class="button button-secondary">저장</button>
+        <button type="button" id="button-cancel-edit" class="button button-secondary" hidden>수정 취소</button>
       </form>
     </div>
   </dialog>

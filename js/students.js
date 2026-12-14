@@ -9,7 +9,7 @@
  *   #students/학번        상세
  */
 
-import { $, showToast, onSubmit, make } from './ui.js';
+import { $, showToast, onSubmit, make, fillRows } from './ui.js';
 import { callApi } from './api.js';
 
 const MAX_STUDENTS = 25; // gas/server.js의 MAX_STUDENTS와 같아야 한다
@@ -130,9 +130,8 @@ async function showList() {
 }
 
 function renderList() {
-  const list = $('students-rows');
-  list.replaceChildren();
   if (!students) {
+    $('students-rows').replaceChildren();
     $('students-summary').textContent = '';
     return;
   }
@@ -141,21 +140,33 @@ function renderList() {
     ? '아직 등록한 학생이 없어요. 명렬표를 붙여넣어 주세요.'
     : '재학 ' + (students.length - moved) + '명' + (moved ? ' · 전출 ' + moved + '명' : '');
 
-  students.forEach((student) => {
-    const row = make('li', 'student-row');
-    if (student['상태'] === '전출') row.classList.add('is-moved');
-
-    const name = make('a', 'student-name', student['이름']);
-    name.href = '#students/' + student['학번'];
-    const edit = make('a', 'button', '수정');
-    edit.href = '#students/edit/' + student['학번'];
-    edit.setAttribute('aria-label', student['이름'] + ' 수정');
-
-    row.append(make('span', 'student-number', student['번호']), name,
-      make('span', 'student-info', describe(student)), edit);
-    list.append(row);
-  });
+  const state = $('filter-state').value;
+  const word = $('filter-name').value.trim().toLowerCase();
+  const found = students.filter((s) => (!state || s['상태'] === state)
+    && (s['이름'].toLowerCase().includes(word) || s['학번'].includes(word)));
+  fillRows('students-rows', found.map(makeStudentRow));
 }
+
+function makeStudentRow(student) {
+  const row = make('tr', student['상태'] === '전출' ? 'student-row is-moved' : 'student-row');
+  const link = make('a', 'student-name', student['이름']);
+  link.href = '#students/' + student['학번'];
+  const edit = make('a', 'button', '수정');
+  edit.href = '#students/edit/' + student['학번'];
+  edit.setAttribute('aria-label', student['이름'] + ' 수정');
+
+  const name = make('td');
+  const action = make('td');
+  name.append(link);
+  action.append(edit);
+  row.append(make('td', '', student['번호']), make('td', '', student['학번']), name,
+    make('td', '', student['구분']), make('td', '', student['상태']), action);
+  return row;
+}
+
+$('filter-state').addEventListener('change', renderList);
+$('filter-name').addEventListener('input', renderList);
+$('button-query-students').addEventListener('click', showList); // 서버에서 새로 받는다
 
 /** 학번과, 보통과 다른 점(정원외·전출)만 짧게 적는다 */
 function describe(student) {

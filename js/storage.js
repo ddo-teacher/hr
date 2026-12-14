@@ -1,7 +1,7 @@
 /**
  * 이 기기에 저장하는 값 (localStorage)
  *
- * 저장하는 것은 웹 앱 주소와 로그인 토큰(만료시각 포함)뿐이다. 학생 정보는 저장하지 않는다.
+ * 저장하는 것은 웹 앱 주소, 로그인 토큰(만료시각 포함), 왼쪽 메뉴를 접었는지뿐이다. 학생 정보는 저장하지 않는다.
  * 브라우저 설정 때문에 저장이 막혀 있어도 앱이 멈추지 않게 try/catch로 감싸고,
  * 그때는 창을 닫을 때까지만 기억한다.
  */
@@ -30,6 +30,10 @@ function write(name, value) {
     // 임시 기억에는 이미 넣었으므로 그대로 진행한다
   }
 }
+
+/** PC의 왼쪽 메뉴를 접어 두었는지 */
+export const isSideClosed = () => read('side') === 'closed';
+export const setSideClosed = (closed) => write('side', closed ? 'closed' : '');
 
 export const getAddress = () => read('address');
 export const setAddress = (address) => write('address', address);
